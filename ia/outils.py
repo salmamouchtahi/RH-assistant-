@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from donnees import base_donnees as bd
 from comptes.autorisations import lister_employes, verifier_acces
 from metier.conges import ErreurMetier
+from langues import t
 
 
 class Arguments(BaseModel):
@@ -49,7 +50,8 @@ class SoumettreConge(Arguments):
 
 
 class RechercherDocuments(Arguments):
-    question: str = Field(description="Question complète et autonome, sans donnée personnelle, "
+    question: str = Field(description="Question complète et autonome, toujours traduite en français car les documents "
+                                      "sont en français, sans donnée personnelle, "
                                       "ex. « Combien de jours de congé pour un mariage ? »")
 
 
@@ -119,7 +121,7 @@ def consulter_employe(utilisateur: dict, a: ConsulterEmploye) -> dict:
     if a.rubrique == "paie":
         return {"employe": cible["nom"], **_paie(cible["id"], a.periode or "dernier")}
     if not (a.periode.isdigit() and len(a.periode) == 4):
-        raise ErreurMetier("Précisez l'année au format AAAA.")
+        raise ErreurMetier(t("Précisez l'année au format AAAA."))
     lire = _solde if a.rubrique == "solde" else _conges
     return {"employe": cible["nom"], **lire(cible["id"], int(a.periode))}
 

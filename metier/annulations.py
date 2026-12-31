@@ -11,6 +11,7 @@ from comptes.authentification import charger_utilisateur
 from metier.conges import TYPES_DEMANDABLES, ErreurMetier
 from metier.notifications import clore_annulation, notifier_employe, notifier_rh
 from metier.validation_conges import COMMENTAIRE_MAX, MOTIF_MAX, refuser
+from langues import t
 
 DELAI = timedelta(hours=48)
 DECISIONS = {"accepte": "acceptée", "refuse": "refusée"}
@@ -44,24 +45,24 @@ def _responsable(c, employe_id: int):
 def demander(utilisateur: dict, conge_id: int, motif: str) -> int:
     motif = (motif or "").strip()
     if not motif:
-        raise ErreurMetier("Indiquez pourquoi vous souhaitez annuler ce congé.")
+        raise ErreurMetier(t("Indiquez pourquoi vous souhaitez annuler ce congé."))
     if len(motif) > MOTIF_MAX:
-        raise ErreurMetier(f"Le motif dépasse {MOTIF_MAX} caractères.")
+        raise ErreurMetier(t("Le motif dépasse {motif_max} caractères.", motif_max=MOTIF_MAX))
     with bd.ouvrir() as c:
         c.execute("BEGIN IMMEDIATE")
         d = c.execute("""SELECT c.*, t.libelle AS type FROM conges c JOIN types_conges t ON t.code = c.type_code
                          WHERE c.id = ? AND c.employe_id = ?""", (conge_id, utilisateur["employe_id"])).fetchone()
         if d is None:
-            raise ErreurMetier("Demande introuvable.")
+            raise ErreurMetier(t("Demande introuvable."))
         if d["statut"] != "approuve":
-            raise ErreurMetier("Ce congé n'est pas approuvé.")
+            raise ErreurMetier(t("Ce congé n'est pas approuvé."))
         if d["type_code"] not in TYPES_DEMANDABLES:
-            raise ErreurMetier("Cette absence se modifie directement auprès du service RH.")
+            raise ErreurMetier(t("Cette absence se modifie directement auprès du service RH."))
         if maintenant() + DELAI > _depart(d["date_debut"]):
-            raise ErreurMetier("Annulation impossible : il reste moins de 48 heures avant le départ.")
+            raise ErreurMetier(t("Annulation impossible : il reste moins de 48 heures avant le départ."))
         if c.execute("SELECT 1 FROM annulations_conges WHERE conge_id = ? AND statut = 'en_attente'",
                      (conge_id,)).fetchone():
-            raise ErreurMetier("Une demande d'annulation est déjà en attente pour ce congé.")
+            raise ErreurMetier(t("Une demande d'annulation est déjà en attente pour ce congé."))
         numero = c.execute("INSERT INTO annulations_conges (conge_id, motif) VALUES (?, ?)",
                            (conge_id, motif)).lastrowid
         message = f"Annulation demandée par {utilisateur['nom']} : {_periode(d)}"
@@ -98,11 +99,11 @@ def decider(utilisateur: dict, annulation_id: int, decision: str, commentaire: s
     """Accepter remet le congé à « annule » : ses jours reviennent au solde, qui est calculé."""
     commentaire = (commentaire or "").strip()
     if decision not in DECISIONS:
-        raise ErreurMetier("Décision inconnue.")
+        raise ErreurMetier(t("Décision inconnue."))
     if decision == "refuse" and not commentaire:
-        raise ErreurMetier("Un refus doit être motivé : ajoutez un commentaire.")
+        raise ErreurMetier(t("Un refus doit être motivé : ajoutez un commentaire."))
     if len(commentaire) > COMMENTAIRE_MAX:
-        raise ErreurMetier(f"Le commentaire dépasse {COMMENTAIRE_MAX} caractères.")
+        raise ErreurMetier(t("Le commentaire dépasse {commentaire_max} caractères.", commentaire_max=COMMENTAIRE_MAX))
 
     compte = charger_utilisateur(utilisateur["id"])
     with bd.ouvrir() as c:
@@ -114,9 +115,9 @@ def decider(utilisateur: dict, annulation_id: int, decision: str, commentaire: s
         autorise = d is not None and _peut_decider(c, compte, d["employe_id"])
         if autorise:
             if d["statut"] != "en_attente":
-                raise ErreurMetier("Cette demande d'annulation a déjà été traitée.")
+                raise ErreurMetier(t("Cette demande d'annulation a déjà été traitée."))
             if decision == "accepte" and (d["statut_conge"] != "approuve" or maintenant() >= _depart(d["date_debut"])):
-                raise ErreurMetier("Le congé a déjà commencé : l'annulation ne peut plus être acceptée.")
+                raise ErreurMetier(t("Le congé a déjà commencé : l'annulation ne peut plus être acceptée."))
             c.execute("""UPDATE annulations_conges SET statut = ?, decide_par = ?, decide_le = CURRENT_TIMESTAMP,
                                 commentaire = ? WHERE id = ?""",
                       (decision, compte["employe_id"], commentaire or None, annulation_id))
@@ -131,4 +132,4 @@ def decider(utilisateur: dict, annulation_id: int, decision: str, commentaire: s
             c.execute("INSERT INTO journal_acces (utilisateur_id, action, employe_cible, autorise) "
                       "VALUES (?, ?, ?, 1)", (compte["id"], f"annulation_conge_{decision}", d["employe_id"]))
     if not autorise:      # après la transaction, pour que le refus reste dans le journal
-        refuser(utilisateur, "annulation_conge", "Seul le responsable direct peut répondre à cette demande.")
+        refuser(utilisateur, "annulation_conge", t("Seul le responsable direct peut répondre à cette demande."))

@@ -4,6 +4,7 @@ import streamlit as st
 from interface.affichage import SECTIONS_DOCUMENTS, onglets
 from interface.page_dossier import bloc_paie
 from metier import documents
+from langues import t
 
 
 def _lire(code: str | None) -> None:
@@ -24,7 +25,7 @@ def page_documents(utilisateur: dict) -> None:
 
 def _lecture(document: dict) -> None:
     """Le document remplace la liste : on lit sans rien d'autre à l'écran."""
-    st.button("Retour aux documents", key="document_fermer", icon=":material/arrow_back:", on_click=_lire, args=(None,))
+    st.button(t("Retour aux documents"), key="document_fermer", icon=":material/arrow_back:", on_click=_lire, args=(None,))
     with st.container(key="lecture"):
         st.markdown(document["texte"].replace("\n## ", "\n#### ").replace("# ", "### ", 1))
 
@@ -34,10 +35,10 @@ def _listes() -> None:
         from metier import pdf
     except ImportError:
         pdf = None
-        st.warning("Téléchargement en PDF indisponible. Lancez : python -m pip install -r requirements.txt")
+        st.warning(t("Téléchargement en PDF indisponible. Lancez : python -m pip install -r requirements.txt"))
     gauche, droite = st.columns([1.15, 1], gap="medium")
     with gauche, st.container(key="documents"):
-        st.subheader("Documents RH")
+        st.subheader(t("Documents RH"))
         with st.container(height=560, border=False, gap="xsmall"):
             for d in documents.lister():
                 titre, fichier = st.columns([7, 1], vertical_alignment="center")
@@ -47,10 +48,11 @@ def _listes() -> None:
                 contenu = pdf.politique(d["titre"], d["texte"])
                 fichier.download_button("", contenu, file_name=f"{d['code']}.pdf", mime="application/pdf",
                                         key=f"telecharger_{d['code']}", icon=":material/download:",
-                                        help=f"Télécharger en PDF : {d['titre']} ({max(1, round(len(contenu) / 1024))} Ko)")
+                                        help=t("Télécharger en PDF : {titre} ({ko} Ko)",
+                                               titre=d["titre"], ko=max(1, round(len(contenu) / 1024))))
     with droite, st.container(key="faq"):
-        st.subheader("Questions fréquentes")
+        st.subheader(t("Questions fréquentes"))
         for question, code, titre_section in documents.FAQ:
-            with st.expander(question):
+            with st.expander(t(question)):
                 st.write(documents.reponse(code, titre_section))
-                st.caption(f"Source : {documents.lire(code)['titre']}")
+                st.caption(t("Source : {titre}", titre=documents.lire(code)["titre"]))

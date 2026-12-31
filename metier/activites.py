@@ -1,5 +1,7 @@
 """Dernières activités de l'utilisateur connecté, pour la page « Profil ». Lecture seule."""
 from donnees.base_donnees import ouvrir
+from langues import retraduire, t
+from metier.notifications import MODELES
 
 ACTIONS = {  # action du journal : texte affiché, complété par l'employé concerné s'il y en a un
     "inscription": "Compte créé", "connexion": "Connexion", "demande_conge": "Demande de congé envoyée",
@@ -29,7 +31,7 @@ def dernieres(utilisateur: dict, nombre: int = 6) -> list[dict]:
             {"id": utilisateur["id"], "employe": utilisateur["employe_id"]}).fetchall()
     resultat = []
     for l in lignes:
-        texte = l["texte"] or ACTIONS.get(l["action"])
+        texte = retraduire(l["texte"], MODELES) if l["texte"] else t(ACTIONS.get(l["action"], ""))
         if texte and l["cible"]:
             texte += f" : {l['cible']}"
         if texte and (not resultat or resultat[-1]["texte"] != texte):

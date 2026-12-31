@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+/* Chargé seulement en arabe, après les autres styles : la page se lit de droite à gauche. */
+/* Les lignes flex et les grilles se retournent avec « direction » ; on ne corrige ici que les règles écrites pour la gauche ou la droite. */
+.stApp, [data-testid="stSidebar"], [data-baseweb="popover"], [role="dialog"] { direction: rtl; }
+.stApp, .stApp p, .stApp li, .stApp label, .stApp button, .stApp input, .stApp textarea, .stApp h1, .stApp h2, .stApp h3, .stApp h4,
+.stApp td, .stApp th, .stApp [data-testid="stMarkdownContainer"] { font-family: 'Archivo', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif; }
+.stApp h1, .stApp h2, .arg-logo { letter-spacing: 0; }      /* un espacement négatif casse les liaisons entre les lettres */
+/* Les grilles de données et le code gardent leur sens : Streamlit les dessine de gauche à droite. */
+[data-testid="stDataFrame"], .stApp pre, .stApp code { direction: ltr; }
+/* Une adresse ou un mot de passe se tape de gauche à droite. */
+.stApp input[type="password"], .st-key-c_email input { direction: ltr; text-align: right; }
+.stApp ul, .stApp ol { padding-left: 0; padding-right: 1.4em; }
+
+/* Streamlit fixe l'alignement à gauche sur chaque élément. */
+[data-testid="stElementContainer"], .stApp li { text-align: right; }
+:is([class*="st-key-rapide_"], [class*="st-key-doc_"], [class*="st-key-idee_"], .st-key-conversations) button p { text-align: right; }
+[data-testid="stExpander"] summary [data-testid="stIconMaterial"], [data-testid="stSidebarCollapseButton"] button,
+[data-testid="stExpandSidebarButton"], .st-key-document_fermer [data-testid="stIconMaterial"],
+.st-key-dossier_fermer [data-testid="stIconMaterial"] { transform: scaleX(-1); }      /* flèches */
+
+/* Menu à droite ; replié, il sort par la droite */
+[data-testid="stSidebar"][data-collapsed="true"] { transform: translateX(300px) !important; }
+[data-testid="stSidebar"] { border-right: 0; border-left: 1px solid var(--alu); }
+.arg-groupe { margin: 1rem 1.1rem 1.1rem 0; }
+.st-key-ouvrir_profil button { padding: .3em .3em .3em 1em; }
+
+/* Motifs : la gélule garde sa moitié bleue du côté où commence la lecture */
+.arg-gelule i:first-child { border-radius: 0 999px 999px 0; animation-name: arg-droite; }
+.arg-gelule i:last-child { border-radius: 999px 0 0 999px; animation-name: arg-gauche; }
+.arg-legende span::before { margin-right: 0; margin-left: .45em; }
+[data-testid="stSidebar"] .stButton button { padding: .5rem 1.6rem .5rem 1.1rem; }
+[data-testid="stSidebar"] .stButton button[kind="primary"] { animation-name: arg-remplit-droite;
+  background: linear-gradient(-90deg, var(--eosine) 0 1.1rem, var(--methylene) 1.1rem); }
+@keyframes arg-remplit-droite { from { clip-path: inset(0 0 0 88% round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }

@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from donnees import base_donnees as bd
 from comptes.authentification import charger_utilisateur
 from comptes.autorisations import AccesRefuse
+from langues import t
 
 ETE = (7, 8)      # juillet et août : au moins la moitié de l'équipe reste présente (corpus/conges_annuels.md)
 
@@ -87,7 +88,7 @@ def calendrier(utilisateur: dict, responsable_id: int | None, annee: int, mois: 
     if journaliser or not autorise:
         _journal(utilisateur, responsable_id, autorise)
     if not autorise:
-        raise AccesRefuse("Ce calendrier est réservé au responsable de l'équipe et au service RH.")
+        raise AccesRefuse(t("Ce calendrier est réservé au responsable de l'équipe et au service RH."))
     debut, fin = date(annee, mois, 1), date(annee, mois, monthrange(annee, mois)[1])
     membres, absences = _membres(responsable_id), _absences(responsable_id, debut, fin)
     bilans = [_bilan(membres, absences, j) for j in _jours_travailles(debut, fin)]

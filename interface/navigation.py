@@ -4,10 +4,12 @@ import streamlit as st
 from config import ENTREPRISE
 from donnees import base_donnees as bd
 from interface import theme
+from interface.langue import choix_langue
 from interface.page_notifications import cloche
 from interface.page_equipe import MOIS
 from metier import conges
 from metier.equipe import est_responsable
+from langues import t
 
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
 
@@ -53,36 +55,38 @@ def menu(utilisateur: dict) -> str:
         st.session_state["page"] = pages[0]
     page = st.session_state["page"]
     with st.sidebar:
-        theme.logo(ENTREPRISE, "Assistant RH")
+        theme.logo(ENTREPRISE, t("Assistant RH"))
         for i, p in enumerate(pages):
             if p == next((g for g in pages if g in GESTION), None):
-                st.markdown('<div class="arg-groupe">Gestion</div>', unsafe_allow_html=True)
-            st.button(p, key=f"nav_{i}", icon=f":material/{MENU[p]}:", on_click=aller, args=(p,),
+                st.markdown(f'<div class="arg-groupe">{t("Gestion")}</div>', unsafe_allow_html=True)
+            st.button(t(p), key=f"nav_{i}", icon=f":material/{MENU[p]}:", on_click=aller, args=(p,),
                       type="primary" if p == page else "secondary")
         annee = conges.aujourd_hui().year
         theme.jauge(bd.lire_solde(utilisateur["employe_id"], annee), annee)
-        st.button("Se déconnecter", key="nav_sortie", icon=":material/logout:", on_click=_deconnecter)
+        st.button(t("Se déconnecter"), key="nav_sortie", icon=":material/logout:", on_click=_deconnecter)
     return page
 
 
 def _date() -> str:
     j = conges.aujourd_hui()
-    return f"{JOURS[j.weekday()]} {j.day} {MOIS[j.month - 1]} {j.year}"
+    return f"{t(JOURS[j.weekday()])} {j.day} {t(MOIS[j.month - 1])} {j.year}"
 
 
 def entete(utilisateur: dict, page: str) -> None:
-    """Titre de la page, notifications, et nom de l'utilisateur, qui mène à son profil."""
+    """Titre de la page, langue, notifications, et nom de l'utilisateur, qui mène à son profil."""
     with st.container(key="entete"):
-        gauche, milieu, droite = st.columns([5.6, 1.2, 2.6], vertical_alignment="center")
+        gauche, langue, milieu, droite = st.columns([4.4, 1.4, 1, 2.6], vertical_alignment="center")
         with gauche:
-            st.title(page)
+            st.title(t(page))
             theme.date_et_initiales(_date(), utilisateur["nom"])
+        with langue:
+            choix_langue()
         with milieu:
             cloche(utilisateur)
         with droite:
-            st.button(utilisateur["nom"], key="ouvrir_profil", help="Ouvrir mon profil", on_click=aller, args=("Profil",))
+            st.button(utilisateur["nom"], key="ouvrir_profil", help=t("Ouvrir mon profil"), on_click=aller, args=("Profil",))
 
 
 def bouton_action(action: tuple, cle: str) -> None:
     texte, icone, page, etat = action
-    st.button(texte, key=cle, icon=f":material/{icone}:", on_click=aller, args=(page, etat))
+    st.button(t(texte), key=cle, icon=f":material/{icone}:", on_click=aller, args=(page, etat))

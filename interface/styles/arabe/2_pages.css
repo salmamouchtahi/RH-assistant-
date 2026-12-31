@@ -1,0 +1,26 @@
+/* Listes d'actions et de documents */
+:is([class*="st-key-rapide_"], [class*="st-key-doc_"], .st-key-conversations) button { text-align: right; }
+.st-key-ordonnance::after { right: auto; left: -1px; transform: scaleX(-1); }
+.arg-prise { padding-left: 0; padding-right: 2.2em; }
+.arg-prise::before { left: auto; right: 0; }
+
+/* Assistant */
+[class*="st-key-idee_"] button { padding: 1em 1.2em 1em 5.6em; text-align: right; box-shadow: -5px 5px 0 var(--p);
+  background: linear-gradient(-104deg, #fff 0 76%, var(--p) 76% 79%, var(--c) 79%); }
+[class*="st-key-idee_"] button [data-testid="stIconMaterial"] { right: auto; left: .55em; }
+[class*="st-key-bulle_user"] [data-testid="stChatMessage"] { margin-left: 0; margin-right: auto; }
+
+/* Historique et calendrier */
+.arg-frise { padding: 0 1.4em 0 0; }
+.arg-frise li { padding: 0 .6em 1.1em 0; border-left: 0; border-right: 2px solid var(--alu); }
+.arg-frise li::before { left: auto; right: -7px; }
+.arg-mois th { text-align: right; }
+.arg-mois .arg-absent, .arg-mois .arg-possible { border-left: 0; transform-origin: right; }
+.arg-mois .arg-absent { border-right: 4px solid var(--eosine); }
+.arg-mois .arg-possible { border-right: 4px dashed var(--argan); }
+
+/* Connexion : les positions du dessin sont en pixels, il garde son sens */
+.arg-ouverture, .arg-fond { direction: ltr; }
+.stApp .arg-panneau ul { padding: 0; }
+.arg-panneau li { padding-left: 0; padding-right: 1.9em; }
+.arg-panneau li::before { left: auto; right: 0; }

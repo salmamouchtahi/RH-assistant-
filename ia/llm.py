@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 
 import openai
+from langues import t
 
 
 class ErreurLLM(Exception):
@@ -13,11 +14,12 @@ def erreurs_traduites():
     try:
         yield
     except openai.RateLimitError:
-        raise ErreurLLM("Quota atteint ou modèle saturé. Réessayez plus tard.") from None
+        raise ErreurLLM(t("Quota atteint ou modèle saturé. Réessayez plus tard.")) from None
     except openai.AuthenticationError:
-        raise ErreurLLM("Clé API refusée. Vérifiez le fichier .env.") from None
+        raise ErreurLLM(t("Clé API refusée. Vérifiez le fichier .env.")) from None
     except openai.OpenAIError as erreur:
         code = getattr(erreur, "status_code", None)
         detail = {402: "crédits insuffisants chez le fournisseur", 404: "modèle introuvable"}.get(
-            code, type(erreur).__name__)
-        raise ErreurLLM(f"Le modèle ne répond pas ({detail}).") from erreur
+            code)
+        raise ErreurLLM(t("Le modèle ne répond pas ({detail}).",
+                          detail=t(detail) if detail else type(erreur).__name__)) from erreur

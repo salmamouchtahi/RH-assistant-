@@ -18,7 +18,8 @@ Assistant qui répond aux questions RH des employés d'une entreprise fictive, l
 | `ia/` | agent, outils, découpage, index, recherche |
 | `interface/` | pages Streamlit et thème (`theme.py`, `styles/`) |
 | `evaluation/` | jeux de test, mesures, LLM juge |
-| `corpus/` | documents RH |
+| `corpus/` | documents RH en français ; traductions dans `en/` et `ar/` |
+| `langues/` | traductions de l'interface en anglais et en arabe |
 | `tests/` | tests |
 
 Toutes les commandes se lancent **depuis la racine du projet**, avec `python -m dossier.fichier`. `rh.db`, `.env` et l'index restent à la racine.
@@ -361,6 +362,7 @@ L'entreprise fictive est un fabricant de médicaments, les **Laboratoires Argane
 | `4_pages.css` | accueil, discussion, profil, annuaire, calendrier |
 | `5_connexion.css` | page de connexion |
 | `6_adaptations.css` | petits écrans, mouvements réduits |
+| `arabe/` | ajouté seulement en arabe : police et sens de lecture de droite à gauche |
 
 - La plaquette montre un comprimé par jour de congé annuel : bleu à prendre, doré en attente, alvéole vide pour un jour pris ou approuvé.
 - Les animations s'arrêtent si le système demande de réduire les mouvements. La police Archivo est chargée depuis Google Fonts ; sans internet, une police du système la remplace.
@@ -377,7 +379,7 @@ L'entreprise fictive est un fabricant de médicaments, les **Laboratoires Argane
 | Mon équipe | responsables seulement |
 | Espace RH | service RH seulement |
 
-- L'en-tête montre le titre de la page, la date et les notifications. Un clic sur son nom ouvre le profil.
+- L'en-tête montre le titre de la page, la date, la langue et les notifications. Un clic sur son nom ouvre le profil.
 - Une question se pose depuis l'accueil (« Demander ») ou dans « Mon assistant RH ».
 - Le trombone de la barre de question ajoute un justificatif, avec la demande, pendant la confirmation ou plus tard. Le fichier va dans la base, jamais au LLM.
 - Les PDF sont créés à la demande par `metier/pdf.py` (bibliothèque `reportlab`) : ils suivent toujours `corpus/`.
@@ -388,6 +390,25 @@ L'entreprise fictive est un fabricant de médicaments, les **Laboratoires Argane
 - Une décision (congé ou annulation) s'affiche avec un tampon. Le fond de la page de connexion est une plaquette dont les comprimés s'enfoncent sous la souris.
 - Les réponses de la FAQ sont lues dans `corpus/` : elles suivent les documents.
 - Le menu cache les pages interdites, mais chaque fonction revérifie les droits en Python.
+
+## Langues
+
+Le site et l'assistant existent en français, en anglais et en arabe. Le menu des langues est sur la page de connexion et dans l'en-tête.
+
+- `langues/__init__.py` : `t()` traduit un texte, `tn()` l'accorde en nombre, `retraduire()` traduit un message déjà enregistré.
+- `langues/textes.py` : les traductions. Le texte français du code sert de clé.
+- `interface/langue.py` : le choix, gardé dans l'adresse de la page (`?langue=ar`). Il survit à la déconnexion.
+- `corpus/en/`, `corpus/ar/` : les 18 documents traduits, pour la lecture, la FAQ et les PDF.
+
+**Choix importants**
+
+- Les règles, les droits et les calculs ne dépendent pas de la langue. La base et le journal restent en français : on traduit à l'affichage.
+- L'assistant cherche toujours dans les documents français, qui font référence : il traduit la question pour la recherche, puis répond dans la langue choisie. L'index ne change pas, pas besoin de relancer l'indexation.
+- Une seule consigne est ajoutée au LLM en anglais et en arabe ; en français, les consignes sont inchangées.
+- Une traduction absente affiche le français, jamais une erreur.
+- En arabe, la page et les PDF se lisent de droite à gauche. Police des PDF : Amiri (licence libre, dans `metier/polices/`).
+
+**Ajouter un texte :** l'écrire en français dans `t("...")`, puis ajouter sa ligne dans `langues/textes.py`. Pour une nouvelle notification, ajouter aussi son modèle dans `metier/notifications.py`. **Modifier un document :** le faire dans les trois langues, avec les mêmes sections, puis relancer `python -m ia.indexation`. `python -m tests.test_langues` signale les oublis.
 
 ## Tests
 
@@ -407,6 +428,7 @@ Cette commande lance tous les tests, sauf `python -m tests.test_llm`, qui exige 
 | `test_interface` | connexion, menu, pages, raccourcis, discussion |
 | `test_accueil` | rappels du jour, documents et fiches de paie en PDF |
 | `test_theme` | nom de l'entreprise, libellés, plaquette de congés |
+| `test_langues` | traductions complètes, documents, PDF, assistant et pages en anglais et en arabe |
 
 ## Sécurité de la clé API
 
@@ -430,3 +452,6 @@ Les questions et les résultats des outils seront envoyés au fournisseur du LLM
 - Maladie et maternité ne se déclarent pas dans l'assistant : elles passent par le service RH.
 - Un responsable d'équipe voit le calendrier et traite les annulations, mais n'approuve pas les demandes de congé.
 - Actualiser la page du navigateur déconnecte l'utilisateur.
+- Les textes saisis (motifs, commentaires, messages, objets) restent dans la langue de leur auteur.
+- Les textes propres à Streamlit (choix d'un fichier, calendrier de saisie) restent en anglais.
+- Les évaluations des étapes 5 et 7 portent sur des questions en français : la qualité en anglais et en arabe n'est pas mesurée.

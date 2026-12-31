@@ -6,6 +6,17 @@ _TYPES_RH = "('demande', 'justificatif', 'annulation_rh', 'annulation_info', 're
 _VISIBLES = f"""utilisateur_id = :id AND (type NOT IN {_TYPES_RH} OR EXISTS
                 (SELECT 1 FROM utilisateurs u WHERE u.id = :id AND u.role = 'rh' AND u.actif = 1))"""
 
+# Textes enregistrés, toujours en français : chacun les lit ensuite dans sa langue (langues.retraduire).
+# Du plus précis au plus général. Un nouveau message a besoin de son modèle ici et dans langues/textes.py.
+MODELES = (
+    "Annulation demandée par {nom} : {type} du {debut} au {fin}", "Congé annulé de {nom} : {type} du {debut} au {fin}",
+    "Annulation acceptée : {type} du {debut} au {fin}", "Annulation refusée : {type} du {debut} au {fin}",
+    "Demande approuvée : {type} du {debut} au {fin}", "Demande refusée : {type} du {debut} au {fin}",
+    "Justificatif reçu de {nom} : {type} du {debut} au {fin}", "Réclamation n° {numero} de {nom}",
+    "Nouveau message de {nom}, réclamation n° {numero}", "Réponse à votre réclamation n° {numero} ({statut})",
+    "Réclamation n° {numero} envoyée", "{nom} : {type} du {debut} au {fin}",
+)
+
 
 # ---------- Écriture : dans la transaction de l'appelant ----------
 

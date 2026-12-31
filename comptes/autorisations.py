@@ -1,5 +1,6 @@
 """Qui a le droit de consulter quoi ? Ces règles seront réutilisées par les outils du LLM (étape 3)."""
 from donnees.base_donnees import ouvrir
+from langues import t
 
 
 class AccesRefuse(PermissionError):
@@ -21,13 +22,13 @@ def verifier_acces(utilisateur: dict, employe_id: int, action: str) -> None:
                    VALUES (?, ?, (SELECT id FROM employes WHERE id = ?), ?)""",
                 (utilisateur["id"], action, employe_id, int(autorise)))
     if not autorise:
-        raise AccesRefuse("Vous n'avez pas accès au dossier de cet employé.")
+        raise AccesRefuse(t("Vous n'avez pas accès au dossier de cet employé."))
 
 
 def lister_employes(utilisateur: dict) -> list[dict]:
     """Annuaire réservé au service RH."""
     if utilisateur["role"] != "rh":
-        raise AccesRefuse("Cette liste est réservée au service RH.")
+        raise AccesRefuse(t("Cette liste est réservée au service RH."))
     with ouvrir() as c:
         return [dict(l) for l in c.execute(
             """SELECT e.id, e.matricule, e.nom, p.intitule AS poste, d.nom AS departement,

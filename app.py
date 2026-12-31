@@ -5,7 +5,7 @@ from comptes.authentification import charger_utilisateur
 from comptes.autorisations import AccesRefuse
 from donnees import base_donnees as bd
 from donnees.migrations import migrer
-from interface import theme
+from interface import langue, theme      # langue : branche le choix de l'utilisateur sur t()
 from interface.navigation import entete, menu
 from interface.page_accueil import page_accueil
 from interface.page_chat import page_chat
@@ -15,18 +15,19 @@ from interface.page_documents import page_documents
 from interface.page_equipe import page_equipe
 from interface.page_profil import page_profil
 from interface.page_rh import page_rh
+from langues import t
 
 PAGES = {"Accueil": page_accueil, "Mon assistant RH": page_chat,
          "Mes demandes": page_demandes, "Mes documents": page_documents, "Profil": page_profil,
          "Mon équipe": page_equipe, "Espace RH": page_rh}
 
-st.set_page_config(page_title="Assistant RH", page_icon="💊", layout="wide")
+st.set_page_config(page_title=t("Assistant RH"), page_icon="💊", layout="wide")
 theme.appliquer()
 
 
 def main() -> None:
     if not bd.CHEMIN_BASE.exists():
-        st.error("Base absente. Lancez d'abord : python -m donnees.initialiser_base")
+        st.error(t("Base absente. Lancez d'abord : python -m donnees.initialiser_base"))
         return
     migrer()      # une base plus ancienne est complétée, rien n'est supprimé
     if "utilisateur_id" not in st.session_state:

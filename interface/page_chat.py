@@ -5,6 +5,7 @@ from interface import theme
 from interface.affichage import afficher_annonce, annoncer, periode
 from metier import documents, historique, validation_conges as vc
 from metier.conges import REMARQUE_JUSTIFICATIF, ErreurMetier
+from langues import t
 
 IDEES = [  # icône, question
     ("calendar_month", "Combien de jours de congé me reste-t-il ?"),
@@ -14,7 +15,7 @@ IDEES = [  # icône, question
 ]
 
 
-@st.cache_resource(show_spinner="Chargement des documents...")
+@st.cache_resource(show_spinner=False)      # message traduit : voir _ouvrir
 def moteur_partage():
     """Chargé une fois pour tous. Une erreur n'est pas mise en cache : on réessaie à la visite suivante."""
     from ia.chargement import charger_moteur
@@ -29,9 +30,10 @@ def _ouvrir(utilisateur: dict, conversation_id: int | None) -> None:
 
     moteur, avertissement = None, None
     try:
-        moteur = moteur_partage()
+        with st.spinner(t("Chargement des documents...")):
+            moteur = moteur_partage()
     except DocumentsIndisponibles as erreur:
-        avertissement = f"Recherche dans les documents indisponible. {erreur}"
+        avertissement = t("Recherche dans les documents indisponible. {erreur}", erreur=erreur)
     agent = Agent(utilisateur["id"], config.creer_client(), config.MODELE, moteur)
     if conversation_id is not None:
         agent.reprendre(historique.lire(utilisateur["id"], conversation_id))
@@ -43,10 +45,11 @@ def _ouvrir(utilisateur: dict, conversation_id: int | None) -> None:
 def _mettre_en_forme(resultat) -> str:
     texte = resultat.texte
     if resultat.sources:
-        texte += "\n\n**Sources**\n" + "\n".join(
-            f"- [{s['numero']}] {s['source']}, section « {s['section']} »" for s in resultat.sources)
+        texte += "\n\n**Sources**\n" + "\n".join("- " + t(
+            "[{numero}] {source}, section « {section} »", numero=s["numero"], source=s["source"],
+            section=documents.titre_section(s["source"].removesuffix(".md"), s["section"])) for s in resultat.sources)
     if resultat.citations_inconnues:
-        texte += "\n\n*Attention : cette réponse cite une source qui n'existe pas. Vérifiez-la.*"
+        texte += "\n\n*" + t("Attention : cette réponse cite une source qui n'existe pas. Vérifiez-la.") + "*"
     return texte
 
 
@@ -71,22 +74,23 @@ def _attend_piece(demande: dict) -> bool:
 
 def _confirmation(utilisateur: dict, demande: dict) -> None:
     chat = st.session_state["chat"]
-    st.warning(f"**À confirmer : {demande['type']}** du {demande['date_debut']} au {demande['date_fin']} "
-               f"({demande['nb_jours_ouvres']} jour(s) ouvré(s))")
+    st.warning(t("**À confirmer : {type}** du {date_debut} au {date_fin} ({nb_jours_ouvres} jour(s) ouvré(s))",
+                 type=t(demande["type"]), date_debut=demande["date_debut"], date_fin=demande["date_fin"],
+                 nb_jours_ouvres=demande["nb_jours_ouvres"]))
     if _attend_piece(demande):
         if chat["piece"]:
-            st.text(f"📎 {chat['piece'][0]} sera joint à cette demande.")
+            st.text(t("📎 {nom} sera joint à cette demande.", nom=chat["piece"][0]))
         else:
-            st.caption("Ajoutez le justificatif avec le trombone de la barre ci-dessous, ou remettez-le dans les 30 jours.")
+            st.caption(t("Ajoutez le justificatif avec le trombone de la barre ci-dessous, ou remettez-le dans les 30 jours."))
     for remarque in demande["remarques"]:
         if remarque != REMARQUE_JUSTIFICATIF:
-            st.write("⚠️ " + remarque)
+            st.write("⚠️ " + t(remarque))
     oui, non = st.columns(2)
-    accord = oui.button("Oui, envoyer la demande", key="oui", type="primary")
-    refus = non.button("Non, annuler", key="non")
+    accord = oui.button(t("Oui, envoyer la demande"), key="oui", type="primary")
+    refus = non.button(t("Non, annuler"), key="non")
     if not (accord or refus):
         return
-    with st.spinner("Traitement..."):
+    with st.spinner(t("Traitement...")):
         resultat = chat["agent"].confirmer(accord)
     if accord and chat["piece"] and _attend_piece(demande):
         numero = next((d["id"] for d in vc.historique(utilisateur) if d["statut"] == "en_attente" and
@@ -95,7 +99,7 @@ def _confirmation(utilisateur: dict, demande: dict) -> None:
         if numero is not None:                    # None : demande refusée par une règle, l'agent l'explique déjà
             _remettre(utilisateur, numero)
             if resultat.texte:
-                resultat.texte += f"\n\nJustificatif joint à la demande n° {numero}."
+                resultat.texte += "\n\n" + t("Justificatif joint à la demande n° {numero}.", numero=numero)
     _recevoir(utilisateur, resultat)
 
 
@@ -113,7 +117,7 @@ def _remettre(utilisateur: dict, numero: int) -> None:
     chat = st.session_state["chat"]
     vc.ajouter_justificatif(utilisateur, numero, *chat["piece"])
     chat["piece"] = None
-    annoncer(f"Justificatif joint à la demande n° {numero}.")
+    annoncer(t("Justificatif joint à la demande n° {numero}.", numero=numero))
 
 
 def _piece_a_placer(utilisateur: dict) -> None:
@@ -123,23 +127,24 @@ def _piece_a_placer(utilisateur: dict) -> None:
     with st.container(key="piece"):
         st.text(f"📎 {chat['piece'][0]}")
         if not attendus:
-            st.write("Aucune demande n'attend ce document. Demandez votre congé ci-dessous : je le joindrai à la confirmation.")
+            st.write(t("Aucune demande n'attend ce document. Demandez votre congé ci-dessous : je le joindrai à la confirmation."))
         for d in attendus:
-            if st.button(f"Joindre à la demande n° {d['id']} : {periode(d)}", key=f"joindre_{d['id']}", type="primary"):
+            if st.button(t("Joindre à la demande n° {id} : {periode}",
+                           id=d["id"], periode=periode(d)), key=f"joindre_{d['id']}", type="primary"):
                 try:
                     _remettre(utilisateur, d["id"])
                 except ErreurMetier as erreur:
                     st.error(str(erreur))
                     return
-                echange = [{"role": "user", "contenu": f"J'ai joint le justificatif de la demande n° {d['id']}."},
-                           {"role": "assistant", "contenu": f"Bien reçu : le justificatif de la demande n° {d['id']} "
-                                                            "est transmis au service RH."}]
+                echange = [{"role": "user", "contenu": t("J'ai joint le justificatif de la demande n° {id}.", id=d["id"])},
+                           {"role": "assistant", "contenu": t(
+                               "Bien reçu : le justificatif de la demande n° {id} est transmis au service RH.", id=d["id"])}]
                 chat["conversation_id"] = historique.enregistrer(
                     utilisateur["id"], chat["conversation_id"], *(m["contenu"] for m in echange))
                 chat["agent"].reprendre(echange)      # l'assistant sait que le document est remis, sans l'avoir lu
                 chat["resultat"] = None
                 st.rerun()
-        if st.button("Retirer le document", key="piece_retirer", icon=":material/close:"):
+        if st.button(t("Retirer le document"), key="piece_retirer", icon=":material/close:"):
             chat["piece"] = None
             st.rerun()
 
@@ -148,18 +153,18 @@ def _piece_a_placer(utilisateur: dict) -> None:
 
 def _conversations(utilisateur: dict) -> None:
     actuelle = st.session_state["chat"]["conversation_id"]
-    if st.button("Nouvelle conversation", key="nouvelle", icon=":material/add_comment:"):
+    if st.button(t("Nouvelle conversation"), key="nouvelle", icon=":material/add_comment:"):
         _ouvrir(utilisateur, None)
         st.rerun()
-    st.markdown("**Historique**")
+    st.markdown(f"**{t('Historique')}**")
     anciennes = historique.lister(utilisateur["id"])
     if not anciennes:
-        st.caption("Vos conversations apparaîtront ici. Elles sont gardées 90 jours.")
+        st.caption(t("Vos conversations apparaîtront ici. Elles sont gardées 90 jours."))
     for c in anciennes:
         if st.button(c["titre"], key=f"conversation_{c['id']}", type="primary" if c["id"] == actuelle else "secondary"):
             _ouvrir(utilisateur, c["id"])
             st.rerun()
-    if actuelle is not None and st.button("Supprimer la conversation ouverte", key="supprimer", icon=":material/delete:"):
+    if actuelle is not None and st.button(t("Supprimer la conversation ouverte"), key="supprimer", icon=":material/delete:"):
         historique.supprimer(utilisateur["id"], actuelle)
         _ouvrir(utilisateur, None)
         st.rerun()
@@ -186,7 +191,7 @@ def page_chat(utilisateur: dict) -> None:
         _ouvrir(utilisateur, None)
         st.rerun()
     except ImportError as erreur:
-        st.error(f"Bibliothèque manquante ({erreur.name}). Lancez : python -m pip install -r requirements.txt")
+        st.error(t("Bibliothèque manquante ({name}). Lancez : python -m pip install -r requirements.txt", name=erreur.name))
         return
     except Exception as erreur:
         if type(erreur).__name__ != "ErreurConfiguration":
@@ -226,7 +231,7 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
                 _confirmation(utilisateur, chat["resultat"].confirmation)
         elif chat["resultat"] is not None:
             for code in dict.fromkeys(s["source"].removesuffix(".md") for s in chat["resultat"].sources):
-                st.button(f"Voir le document : {documents.lire(code)['titre']}", key=f"source_{code}",
+                st.button(t("Voir le document : {titre}", titre=documents.lire(code)["titre"]), key=f"source_{code}",
                           icon=":material/article:", on_click=_ouvrir_document, args=(code,))
     if chat["piece"] and not en_attente:
         _piece_a_placer(utilisateur)
@@ -234,7 +239,7 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
     # Pendant une confirmation, la barre ne sert qu'à ajouter le justificatif attendu.
     piece_attendue = en_attente and _attend_piece(chat["resultat"].confirmation) and not chat["piece"]
     texte, piece = _lire_saisie(st.chat_input(
-        "Ajoutez votre justificatif avec le trombone" if piece_attendue else "Posez votre question ici",
+        t("Ajoutez votre justificatif avec le trombone") if piece_attendue else t("Posez votre question ici"),
         key="saisie", accept_file=True, file_type=list(vc.FORMATS), disabled=en_attente and not piece_attendue))
     texte = texte or rapide
     if piece:
@@ -249,16 +254,16 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
     if not texte:
         return
     if en_attente:
-        st.info("Répondez d'abord à la confirmation ci-dessus, puis posez votre question.")
+        st.info(t("Répondez d'abord à la confirmation ci-dessus, puis posez votre question."))
         return
     with fil:
         with _bulle("user", len(messages)):
             st.markdown(texte)
         try:
-            with st.spinner("Recherche en cours..."):
+            with st.spinner(t("Recherche en cours...")):
                 resultat = chat["agent"].demander(texte)
         except erreur_llm as erreur:
-            st.error(f"{erreur} Votre question n'a pas été enregistrée.")
+            st.error(t("{erreur} Votre question n'a pas été enregistrée.", erreur=erreur))
             return
     chat["question"] = texte
     _recevoir(utilisateur, resultat)
@@ -266,9 +271,9 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
 
 def _exemples(utilisateur: dict) -> None:
     """Quatre petites boîtes de médicament : la bande de couleur porte l'icône."""
-    theme.invite(f"Bonjour {utilisateur['nom'].split()[0]}, que voulez-vous savoir ?",
-                 "Posez votre question en bas de la page, ou ouvrez une de ces boîtes.")
+    theme.invite(t("Bonjour {prenom}, que voulez-vous savoir ?", prenom=utilisateur["nom"].split()[0]),
+                 t("Posez votre question en bas de la page, ou ouvrez une de ces boîtes."))
     for debut in (0, 2):
         for i, colonne in enumerate(st.columns(2), debut):
-            colonne.button(IDEES[i][1], key=f"idee_{i}", icon=f":material/{IDEES[i][0]}:",
-                           on_click=st.session_state.update, args=({"question_rapide": IDEES[i][1]},))
+            colonne.button(t(IDEES[i][1]), key=f"idee_{i}", icon=f":material/{IDEES[i][0]}:",
+                           on_click=st.session_state.update, args=({"question_rapide": t(IDEES[i][1])},))

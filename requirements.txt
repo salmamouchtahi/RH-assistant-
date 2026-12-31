@@ -3,3 +3,5 @@ openai>=1.92
 pydantic>=2
 numpy
 reportlab>=4
+arabic-reshaper>=3
+python-bidi>=0.6

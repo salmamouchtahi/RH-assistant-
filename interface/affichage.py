@@ -6,6 +6,7 @@ import streamlit as st
 
 from comptes.autorisations import verifier_acces
 from interface import theme
+from langues import courante, de_droite_a_gauche, t
 
 SECTIONS_DEMANDES = ["Congés", "Réclamations", "Frais et télétravail"]
 SECTIONS_DOCUMENTS = ["Documents et FAQ", "Fiches de paie"]
@@ -18,11 +19,28 @@ def jour(texte: str | None) -> str:
 
 def heure(texte: str | None) -> str:
     """La base enregistre l'heure UTC ; on affiche l'heure locale."""
-    return datetime.fromisoformat(texte + "+00:00").astimezone().strftime("%d/%m/%Y à %H:%M") if texte else ""
+    if not texte:
+        return ""
+    local = datetime.fromisoformat(texte + "+00:00").astimezone()      # Windows refuse l'arabe dans strftime : t() reste en dehors
+    return t("{date} à {heure}", date=local.strftime("%d/%m/%Y"), heure=local.strftime("%H:%M"))
 
 
 def periode(d: dict) -> str:
-    return f"{d['type']}, du {jour(d['date_debut'])} au {jour(d['date_fin'])}"
+    return t("{type}, du {debut} au {fin}", type=t(d["type"]), debut=jour(d["date_debut"]), fin=jour(d["date_fin"]))
+
+
+def nombre(valeur: float) -> str:
+    """1 234,56 en français. 1,234.56 ailleurs : un espace couperait le nombre en deux dans un texte arabe."""
+    texte = f"{valeur:,.2f}"
+    return texte.replace(",", " ").replace(".", ",") if courante() == "fr" else texte
+
+
+def afficher_lignes(lignes: list[dict]) -> None:
+    """Tableau aux titres traduits. En arabe, la première colonne est à droite, sauf si le tableau est large :
+    Streamlit l'ouvre toujours à gauche, les colonnes principales seraient cachées."""
+    a_droite = de_droite_a_gauche() and lignes and len(lignes[0]) <= 5
+    st.dataframe([{t(nom): valeur for nom, valeur in (reversed(l.items()) if a_droite else l.items())} for l in lignes],
+                 hide_index=True)
 
 
 def texte_libre(texte: str) -> None:
@@ -50,13 +68,15 @@ def choisir(label: str, choix: dict[int, str], cle: str) -> int:
 
 
 def onglets(options: list[str], cle: str, compteurs: dict[str, int] | None = None) -> str:
-    """Rectangles à la place des boutons radio. Le choix est dans st.session_state[cle], modifiable au clic d'un raccourci."""
+    """Les options restent en français dans l'état : seul l'affichage est traduit.
+
+    Rectangles à la place des boutons radio. Le choix est dans st.session_state[cle], modifiable au clic d'un raccourci."""
     if st.session_state.get(cle) not in options:
         st.session_state[cle] = options[0]
     with st.container(key=f"onglets_{cle}"):
         for i, (colonne, option) in enumerate(zip(st.columns(len(options)), options)):
             nombre = (compteurs or {}).get(option)
-            colonne.button(f"{option} ({nombre})" if nombre else option, key=f"{cle}_{i}", on_click=st.session_state.update,
+            colonne.button(f"{t(option)} ({nombre})" if nombre else t(option), key=f"{cle}_{i}", on_click=st.session_state.update,
                            args=({cle: option},), type="primary" if option == st.session_state[cle] else "secondary")
     return st.session_state[cle]
 

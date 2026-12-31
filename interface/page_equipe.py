@@ -10,6 +10,7 @@ from interface.affichage import afficher_annonce, annoncer, heure, periode, text
 from comptes.autorisations import AccesRefuse
 from metier.conges import ErreurMetier
 from metier.validation_conges import COMMENTAIRE_MAX
+from langues import t
 
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
         "novembre", "décembre"]
@@ -18,10 +19,11 @@ JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"]
 
 def decrire_alerte(a: dict) -> str:
     debut, fin = a["debut"].strftime("%d/%m/%Y"), a["fin"].strftime("%d/%m/%Y")
-    texte = f"{'Le ' + debut if debut == fin else f'Du {debut} au {fin}'} : {a['absents']} absent(s) sur {a['effectif']}"
+    texte = t("Le {debut}" if debut == fin else "Du {debut} au {fin}", debut=debut, fin=fin) + " : "
+    texte += t("{absents} absent(s) sur {effectif}", absents=a["absents"], effectif=a["effectif"])
     if a["possibles"]:
-        texte += f", et {a['possibles']} de plus si les demandes en attente sont approuvées"
-    return texte + (". Règle d'été : la moitié de l'équipe doit rester présente." if a["ete"] else ".")
+        texte += t(", et {n} de plus si les demandes en attente sont approuvées", n=a["possibles"])
+    return texte + "." + (" " + t("Règle d'été : la moitié de l'équipe doit rester présente.") if a["ete"] else "")
 
 
 def page_equipe(utilisateur: dict) -> None:
@@ -34,8 +36,8 @@ def page_equipe(utilisateur: dict) -> None:
 
 
 def calendriers_rh(utilisateur: dict) -> None:
-    equipes = {None: "Toute l'entreprise", **{i: f"Équipe de {nom}" for i, nom in equipe.lister_equipes().items()}}
-    responsable = st.selectbox("Afficher", list(equipes), format_func=equipes.get, key="calendrier_equipe")
+    equipes = {None: t("Toute l'entreprise"), **{i: t("Équipe de {nom}", nom=nom) for i, nom in equipe.lister_equipes().items()}}
+    responsable = st.selectbox(t("Afficher"), list(equipes), format_func=equipes.get, key="calendrier_equipe")
     calendrier(utilisateur, responsable)
 
 
@@ -47,9 +49,9 @@ def _mois_proposes() -> list[tuple[int, int]]:
 
 
 def calendrier(utilisateur: dict, responsable_id: int | None) -> None:
-    st.markdown("#### Calendrier des absences")
-    annee, mois = st.selectbox("Mois", _mois_proposes(), index=3, key="calendrier_mois",
-                               format_func=lambda m: f"{MOIS[m[1] - 1]} {m[0]}")
+    st.markdown("#### " + t("Calendrier des absences"))
+    annee, mois = st.selectbox(t("Mois"), _mois_proposes(), index=3, key="calendrier_mois",
+                               format_func=lambda m: f"{t(MOIS[m[1] - 1])} {m[0]}")
     # Une ligne de journal par calendrier ouvert, pas une par rafraîchissement.
     vue = (responsable_id, annee, mois)
     c = equipe.calendrier(utilisateur, responsable_id, annee, mois, st.session_state.get("calendrier_vu") != vue)
@@ -57,20 +59,21 @@ def calendrier(utilisateur: dict, responsable_id: int | None) -> None:
 
     for a in c["alertes"]:
         (st.error if a["niveau"] == "depasse" else st.warning)(
-            "⚠️ " + (f"Équipe de {a['equipe']}. " if "equipe" in a else "") + decrire_alerte(a))
+            "⚠️ " + (t("Équipe de {nom}", nom=a["equipe"]) + ". " if "equipe" in a else "") + decrire_alerte(a))
     if not c["alertes"]:
-        st.success("Au moins la moitié de " + ("chaque équipe" if responsable_id is None else "l'équipe")
-                   + " est présente chaque jour de ce mois.")
+        st.success(t("Au moins la moitié de chaque équipe est présente chaque jour de ce mois." if responsable_id is None
+                     else "Au moins la moitié de l'équipe est présente chaque jour de ce mois."))
     if not c["membres"]:
-        st.info("Aucun salarié dans cette équipe pour ce mois.")
+        st.info(t("Aucun salarié dans cette équipe pour ce mois."))
         return
 
     absents = set().union(*(b["absents"] | b["possibles"] for b in c["jours"]))
-    st.write(f"**{len(absents)} personne(s) absente(s) ou en attente de réponse ce mois-ci**, "
-             f"sur {len(c['membres'])} salarié(s)")
+    st.write(t("**{n} personne(s) absente(s) ou en attente de réponse ce mois-ci**, sur {total} salarié(s)",
+               n=len(absents), total=len(c["membres"])))
     st.markdown(_grille(annee, mois, c), unsafe_allow_html=True)
-    st.caption("Trait rose : absence approuvée. Trait doré pointillé : demande en attente. ⚠️ : plus de la moitié d'une équipe absente ou "
-               "susceptible de l'être (sans compter son responsable). Un jour sans nom : personne n'est absent.")
+    st.caption(t("Trait rose : absence approuvée. Trait doré pointillé : demande en attente. ⚠️ : plus de la moitié d'une "
+                 "équipe absente ou susceptible de l'être (sans compter son responsable). Un jour sans nom : personne n'est "
+                 "absent."))
 
 
 def _grille(annee: int, mois: int, c: dict) -> str:
@@ -86,7 +89,7 @@ def _grille(annee: int, mois: int, c: dict) -> str:
             return "<td></td>"
         b = bilans.get(jour)
         if b is None:
-            return f'<td class="arg-ferie"><b>{jour.day}</b> Férié</td>'
+            return f'<td class="arg-ferie"><b>{jour.day}</b> {t("Férié")}</td>'
         personnes = "".join(f'<span class="{classe}" style="--j:{jour.day}">{nom}</span>'
                             for classe, groupe in (("arg-absent", b["absents"]), ("arg-possible", b["possibles"]))
                             for nom in sorted(noms[i] for i in groupe))
@@ -95,21 +98,22 @@ def _grille(annee: int, mois: int, c: dict) -> str:
 
     semaines = [s[:5] for s in Calendar().monthdatescalendar(annee, mois) if any(j.month == mois for j in s[:5])]
     return ('<table class="arg-mois"><thead><tr>'
-            + "".join(f"<th>{j}</th>" for j in JOURS) + "</tr></thead><tbody>"
+            + "".join(f"<th>{t(j)}</th>" for j in JOURS) + "</tr></thead><tbody>"
             + "".join("<tr>" + "".join(map(case, s)) + "</tr>" for s in semaines) + "</tbody></table>")
 
 
 def annulations_a_traiter(utilisateur: dict, demandes: list[dict]) -> None:
-    st.markdown(f"#### Annulations à traiter : {len(demandes)}")
+    st.markdown("#### " + t("Annulations à traiter : {n}", n=len(demandes)))
     for a in demandes:
         with st.expander(f"{a['nom']} : {periode(a)}", expanded=True):
-            st.write(f"Demandée le {heure(a['demande_le'])} · {a['nb_jours']} jour(s)")
-            texte_libre(f"Raison : {a['motif']}")
-            commentaire = st.text_area("Commentaire (obligatoire pour un refus)", max_chars=COMMENTAIRE_MAX,
+            st.write(t("Demandée le {demande_le} · {nb_jours} jour(s)",
+                       demande_le=heure(a["demande_le"]), nb_jours=a["nb_jours"]))
+            texte_libre(t("Raison : {motif}", motif=a["motif"]))
+            commentaire = st.text_area(t("Commentaire (obligatoire pour un refus)"), max_chars=COMMENTAIRE_MAX,
                                        key=f"annulation_commentaire_{a['id']}")
             oui, non = st.columns(2)
-            accord = oui.button("Accepter l'annulation", key=f"annulation_accepter_{a['id']}", type="primary")
-            refus = non.button("Refuser l'annulation", key=f"annulation_refuser_{a['id']}")
+            accord = oui.button(t("Accepter l'annulation"), key=f"annulation_accepter_{a['id']}", type="primary")
+            refus = non.button(t("Refuser l'annulation"), key=f"annulation_refuser_{a['id']}")
             if accord or refus:
                 decision = "accepte" if accord else "refuse"
                 try:
@@ -117,6 +121,7 @@ def annulations_a_traiter(utilisateur: dict, demandes: list[dict]) -> None:
                 except (AccesRefuse, ErreurMetier) as erreur:
                     st.error(str(erreur))
                 else:
-                    annoncer(f"Annulation {annulations.DECISIONS[decision]}. {a['nom']} est prévenu(e).",
-                             tampon=annulations.DECISIONS[decision].capitalize(), favorable=accord)
+                    annoncer(t("Annulation {decision}. {nom} est prévenu(e).",
+                               decision=t(annulations.DECISIONS[decision]), nom=a["nom"]),
+                             tampon=t(annulations.DECISIONS[decision]).capitalize(), favorable=accord)
                     st.rerun()

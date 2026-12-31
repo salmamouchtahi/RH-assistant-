@@ -1,5 +1,6 @@
 """Conversations enregistrées. Chaque fonction exige utilisateur_id et filtre dessus."""
 from donnees.base_donnees import ouvrir
+from langues import t
 
 JOURS_CONSERVATION = 90   # règle de corpus/protection_donnees.md
 
@@ -11,7 +12,7 @@ class ConversationIntrouvable(Exception):
 def _verifier(c, utilisateur_id: int, conversation_id: int) -> None:
     if c.execute("SELECT 1 FROM conversations WHERE id = ? AND utilisateur_id = ?",
                  (conversation_id, utilisateur_id)).fetchone() is None:
-        raise ConversationIntrouvable("Conversation introuvable.")
+        raise ConversationIntrouvable(t("Conversation introuvable."))
 
 
 def enregistrer(utilisateur_id: int, conversation_id: int | None, question: str, reponse: str) -> int:

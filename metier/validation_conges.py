@@ -9,6 +9,7 @@ from comptes.authentification import charger_utilisateur
 from comptes.autorisations import AccesRefuse, verifier_acces
 from metier.conges import ErreurMetier
 from metier.notifications import clore_pour_rh, notifier_employe, notifier_rh
+from langues import t
 
 DECISIONS = {"approuve": "approuvée", "refuse": "refusée"}
 MOTIF_MAX, COMMENTAIRE_MAX = 200, 500
@@ -31,7 +32,7 @@ def exiger_rh(utilisateur: dict, action: str) -> dict:
     """Relit le compte dans la base. Un refus est enregistré dans le journal."""
     compte = charger_utilisateur(utilisateur["id"])
     if compte is None or compte["role"] != "rh":
-        refuser(utilisateur, action, "Action réservée au service RH.")
+        refuser(utilisateur, action, t("Action réservée au service RH."))
     return compte
 
 
@@ -49,11 +50,11 @@ def controler_justificatif(nom: str, contenu: bytes) -> dict:
     nom = "".join(x for x in nom.replace("\\", "/").split("/")[-1] if x.isprintable()).strip()[-100:]
     signature, type_mime = FORMATS.get(nom.rpartition(".")[2].lower(), (None, None))
     if not contenu:
-        raise ErreurMetier("Le justificatif est vide.")
+        raise ErreurMetier(t("Le justificatif est vide."))
     if len(contenu) > TAILLE_MAX:
-        raise ErreurMetier(f"Le justificatif dépasse {TAILLE_MAX // 1024 ** 2} Mo.")
+        raise ErreurMetier(t("Le justificatif dépasse {mo} Mo.", mo=TAILLE_MAX // 1024 ** 2))
     if signature is None or not contenu.startswith(signature):
-        raise ErreurMetier("Justificatif refusé : le fichier doit être un vrai PDF, PNG ou JPEG.")
+        raise ErreurMetier(t("Justificatif refusé : le fichier doit être un vrai PDF, PNG ou JPEG."))
     return {"nom_fichier": nom, "type_mime": type_mime, "contenu": contenu}
 
 
@@ -67,20 +68,20 @@ def preparer_dossier(utilisateur: dict, type_code: str | None, debut: str, fin: 
     corpus/conges_exceptionnels.md (un acte de mariage n'existe pas encore avant la cérémonie).
     """
     motif = (motif or "").strip()
-    manquants = [nom for nom, valeur in (("le type de congé", type_code), ("la date de début", debut),
+    manquants = [t(nom) for nom, valeur in (("le type de congé", type_code), ("la date de début", debut),
                                          ("la date de fin", fin), ("le motif", motif)) if not valeur]
     if manquants:
-        raise ErreurMetier(f"Informations manquantes : {', '.join(manquants)}.")
+        raise ErreurMetier(t("Informations manquantes : {manquants}.", manquants=", ".join(manquants)))
     if len(motif) > MOTIF_MAX:
-        raise ErreurMetier(f"Le motif dépasse {MOTIF_MAX} caractères.")
+        raise ErreurMetier(t("Le motif dépasse {motif_max} caractères.", motif_max=MOTIF_MAX))
 
     demande = conges.preparer_demande(utilisateur["employe_id"], type_code, debut, fin)
     piece = controler_justificatif(*justificatif) if justificatif else None
     if piece:
         demande["remarques"] = [r for r in demande["remarques"] if r != conges.REMARQUE_JUSTIFICATIF]
     elif conges.REMARQUE_JUSTIFICATIF in demande["remarques"] and not plus_tard:
-        raise ErreurMetier(f"{demande['type']} : un justificatif est obligatoire. Joignez-le, ou indiquez "
-                           "que vous le remettrez dans les 30 jours.")
+        raise ErreurMetier(t("{type} : un justificatif est obligatoire. Joignez-le, ou indiquez que vous le remettrez dans les "
+                             "30 jours.", type=t(demande["type"])))
     return {**demande, "motif": motif, "justificatif": piece}
 
 
@@ -100,7 +101,7 @@ def _ma_demande(c, utilisateur: dict, conge_id: int):
         """SELECT c.*, t.libelle AS type, t.justificatif_requis FROM conges c JOIN types_conges t ON t.code = c.type_code
            WHERE c.id = ? AND c.employe_id = ?""", (conge_id, utilisateur["employe_id"])).fetchone()
     if ligne is None:
-        raise ErreurMetier("Demande introuvable.")
+        raise ErreurMetier(t("Demande introuvable."))
     return ligne
 
 
@@ -115,8 +116,8 @@ def annuler(utilisateur: dict, conge_id: int) -> None:
     with bd.ouvrir() as c:
         c.execute("BEGIN IMMEDIATE")
         if _ma_demande(c, utilisateur, conge_id)["statut"] != "en_attente":
-            raise ErreurMetier("Seule une demande en attente peut être annulée ainsi. Pour un congé approuvé, "
-                               "demandez l'accord de votre responsable.")
+            raise ErreurMetier(t("Seule une demande en attente peut être annulée ainsi. Pour un congé approuvé, demandez "
+                                 "l'accord de votre responsable."))
         c.execute("UPDATE conges SET statut = 'annule' WHERE id = ?", (conge_id,))
         clore_pour_rh(c, conge_id)
 
@@ -128,9 +129,9 @@ def ajouter_justificatif(utilisateur: dict, conge_id: int, nom: str, contenu: by
         c.execute("BEGIN IMMEDIATE")
         d = _ma_demande(c, utilisateur, conge_id)
         if not justificatif_attendu(d):
-            raise ErreurMetier("Cette demande n'attend pas de justificatif.")
+            raise ErreurMetier(t("Cette demande n'attend pas de justificatif."))
         if c.execute("SELECT 1 FROM justificatifs_conges WHERE conge_id = ?", (conge_id,)).fetchone():
-            raise ErreurMetier("Un justificatif a déjà été remis pour cette demande.")
+            raise ErreurMetier(t("Un justificatif a déjà été remis pour cette demande."))
         conges.enregistrer_justificatif(c, conge_id, piece)
         notifier_rh(c, conge_id, "justificatif", f"Justificatif reçu de {utilisateur['nom']} : {_periode(d)}",
                     utilisateur["id"])
@@ -146,7 +147,7 @@ def lire_justificatif(utilisateur: dict, conge_id: int) -> dict | None:
         return None
     piece = pieces[0]
     if compte is None or (compte["role"] != "rh" and compte["employe_id"] != piece["employe_id"]):
-        raise AccesRefuse("Vous n'avez pas accès à ce document.")
+        raise AccesRefuse(t("Vous n'avez pas accès à ce document."))
     return piece
 
 
@@ -175,7 +176,7 @@ def lire_demande(utilisateur: dict, conge_id: int) -> dict:
            LEFT JOIN annulations_conges a ON a.id = (SELECT MAX(id) FROM annulations_conges WHERE conge_id = c.id)
            LEFT JOIN employes r ON r.id = a.decide_par WHERE c.id = ?""", (conge_id,))
     if not lignes:
-        raise ErreurMetier("Demande introuvable.")
+        raise ErreurMetier(t("Demande introuvable."))
     d = lignes[0]
     d["employe"] = bd.lire_employe(d["employe_id"])
     d["solde"] = bd.lire_solde(d["employe_id"], int(d["date_debut"][:4])) if d["type_code"] == "CA" else None
@@ -199,27 +200,28 @@ def decider(utilisateur: dict, conge_id: int, decision: str, commentaire: str = 
     rh = exiger_rh(utilisateur, "decision_conge")
     commentaire = (commentaire or "").strip()
     if decision not in DECISIONS:
-        raise ErreurMetier("Décision inconnue.")
+        raise ErreurMetier(t("Décision inconnue."))
     if decision == "refuse" and not commentaire:
-        raise ErreurMetier("Un refus doit être motivé : ajoutez un commentaire.")
+        raise ErreurMetier(t("Un refus doit être motivé : ajoutez un commentaire."))
     if len(commentaire) > COMMENTAIRE_MAX:
-        raise ErreurMetier(f"Le commentaire dépasse {COMMENTAIRE_MAX} caractères.")
+        raise ErreurMetier(t("Le commentaire dépasse {commentaire_max} caractères.", commentaire_max=COMMENTAIRE_MAX))
 
     with bd.ouvrir() as c:
         c.execute("BEGIN IMMEDIATE")      # verrou d'écriture : deux décisions ne peuvent pas se croiser
         d = c.execute("""SELECT c.*, t.libelle AS type FROM conges c JOIN types_conges t ON t.code = c.type_code
                          WHERE c.id = ?""", (conge_id,)).fetchone()
         if d is None:
-            raise ErreurMetier("Demande introuvable.")
+            raise ErreurMetier(t("Demande introuvable."))
         if d["employe_id"] == rh["employe_id"]:
-            raise AccesRefuse("Votre propre demande doit être traitée par un autre membre du service RH.")
+            raise AccesRefuse(t("Votre propre demande doit être traitée par un autre membre du service RH."))
         if d["statut"] != "en_attente":
-            raise ErreurMetier(f"Cette demande a déjà été traitée (statut : {d['statut']}).")
+            raise ErreurMetier(t("Cette demande a déjà été traitée (statut : {statut}).", statut=t(d["statut"])))
         if decision == "approuve" and d["type_code"] == "CA":
             solde = bd.lire_solde(d["employe_id"], int(d["date_debut"][:4]))
             restants = solde["jours_restants"] if solde else 0
             if d["nb_jours"] > restants:
-                raise ErreurMetier(f"Solde insuffisant : {d['nb_jours']} jours demandés, {restants} restants.")
+                raise ErreurMetier(t("Solde insuffisant : {nb_jours} jours demandés, {restants} restants.",
+                                     nb_jours=d["nb_jours"], restants=restants))
         c.execute("""UPDATE conges SET statut = ?, valide_par = ?, date_decision = CURRENT_TIMESTAMP,
                                        commentaire_rh = ? WHERE id = ? AND statut = 'en_attente'""",
                   (decision, rh["employe_id"], commentaire or None, conge_id))

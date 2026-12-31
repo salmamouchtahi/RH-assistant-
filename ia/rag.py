@@ -9,6 +9,7 @@ import numpy as np
 import config
 from ia.decoupage import Chunk
 from ia.llm import ErreurLLM, erreurs_traduites
+from langues import t
 
 DOSSIER = Path(__file__).parent.parent      # racine du projet
 CORPUS = DOSSIER / "corpus"
@@ -39,7 +40,7 @@ def embed(client, modele: str, textes: list[str]) -> np.ndarray:
         with erreurs_traduites():
             reponse = client.embeddings.create(model=modele, input=lot, encoding_format="float")
         if len(reponse.data) != len(lot):
-            raise ErreurLLM("Le fournisseur n'a pas renvoyé un vecteur par texte.")
+            raise ErreurLLM(t("Le fournisseur n'a pas renvoyé un vecteur par texte."))
         vecteurs += [d.embedding for d in reponse.data]
     matrice = np.array(vecteurs, dtype=np.float32)
     return matrice / np.linalg.norm(matrice, axis=1, keepdims=True)
@@ -61,14 +62,14 @@ class Index:
     def charger(cls, modele: str, chunks_actuels: list[Chunk]) -> "Index":
         """Refuse un index absent, créé avec un autre modèle, ou plus ancien que les documents."""
         if not (FICHIER_MATRICE.exists() and FICHIER_CHUNKS.exists()):
-            raise ErreurIndex("Index absent. Lancez : python -m ia.indexation")
+            raise ErreurIndex(t("Index absent. Lancez : python -m ia.indexation"))
         donnees = json.loads(FICHIER_CHUNKS.read_text(encoding="utf-8"))
         chunks, matrice = [Chunk(**c) for c in donnees["chunks"]], np.load(FICHIER_MATRICE)
         if donnees["modele"] != modele:
-            raise ErreurIndex(f"L'index a été créé avec {donnees['modele']}, pas {modele} : "
-                              "les vecteurs ne sont pas comparables. Relancez : python -m ia.indexation")
+            raise ErreurIndex(t("L'index a été créé avec {ancien}, pas {modele} : les vecteurs ne sont pas comparables. "
+                                "Relancez : python -m ia.indexation", ancien=donnees["modele"], modele=modele))
         if chunks != chunks_actuels or len(matrice) != len(chunks):
-            raise ErreurIndex("Les documents ont changé. Relancez : python -m ia.indexation")
+            raise ErreurIndex(t("Les documents ont changé. Relancez : python -m ia.indexation"))
         return cls(modele, chunks, matrice)
 
 
@@ -111,7 +112,7 @@ def generer(client, modele: str, question: str, extraits: list[Extrait], systeme
             {"role": "system", "content": systeme},
             {"role": "user", "content": construire_prompt(question, extraits)}])
     if not reponse.choices or not reponse.choices[0].message.content:
-        raise ErreurLLM("Le modèle a renvoyé une réponse vide.")
+        raise ErreurLLM(t("Le modèle a renvoyé une réponse vide."))
     texte = reponse.choices[0].message.content
     numeros = lire_citations(texte)
     return Reponse(texte, extraits,

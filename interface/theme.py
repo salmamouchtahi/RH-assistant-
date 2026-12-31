@@ -11,16 +11,17 @@ from pathlib import Path
 import streamlit as st
 
 from config import ENTREPRISE
+from langues import de_droite_a_gauche, t, tn
 
 _STYLES = Path(__file__).parent / "styles"      # un fichier par sujet, lus dans l'ordre de leur numéro
 
 
-def _lire_styles() -> str:
-    lignes = "\n".join(f.read_text(encoding="utf-8") for f in sorted(_STYLES.glob("*.css"))).splitlines()
+def _lire_styles(dossier: Path) -> str:
+    lignes = "\n".join(f.read_text(encoding="utf-8") for f in sorted(dossier.glob("*.css"))).splitlines()
     return "<style>\n" + "\n".join(l for l in lignes if l.strip()) + "\n</style>"      # une ligne vide interromprait le bloc HTML
 
 
-_CSS = _lire_styles()
+_CSS, _CSS_ARABE = _lire_styles(_STYLES), _lire_styles(_STYLES / "arabe")      # le second s'ajoute au premier
 
 _GELULE = '<div class="arg-gelule {}"><i></i><i></i></div>'
 
@@ -28,16 +29,14 @@ _GELULE = '<div class="arg-gelule {}"><i></i><i></i></div>'
 def appliquer() -> None:
     """À appeler une fois par affichage, juste après st.set_page_config."""
     st.markdown(_CSS, unsafe_allow_html=True)
+    if de_droite_a_gauche():
+        st.markdown(_CSS_ARABE, unsafe_allow_html=True)
 
 
 def _initiales(nom: str) -> str:
     """Prénom et dernier nom."""
     mots = nom.split()
     return mots[0][0] + (mots[-1][0] if len(mots) > 1 else "")
-
-
-def _jours(n: int) -> str:
-    return f"{n} jour{'s' if n > 1 else ''}"
 
 
 def avatar(nom: str) -> str:
@@ -64,11 +63,11 @@ def fond_connexion() -> None:
 def panneau_connexion() -> None:
     """Partie gauche de la carte de connexion."""
     granules = "".join(f'<u style="--x:{x};--n:{n}"></u>' for n, x in enumerate((0, 22, -20, 9, -34, 33, -8, 16)))
-    st.markdown('<div class="arg-panneau">' + _logo_html(ENTREPRISE, "Assistant RH")
+    st.markdown('<div class="arg-panneau">' + _logo_html(ENTREPRISE, t("Assistant RH"))
                 + f'<div class="arg-ouverture" aria-hidden="true"><i></i><i></i>{granules}</div>'
-                '<div class="arg-texte"><h2>Vos congés, votre paie, vos droits : posez la question.</h2><ul>'
-                '<li>Accédez à vos informations</li><li>Interrogez les documents RH</li>'
-                '<li>Effectuez vos démarches</li></ul></div></div>', unsafe_allow_html=True)
+                f'<div class="arg-texte"><h2>{t("Vos congés, votre paie, vos droits : posez la question.")}</h2><ul>'
+                f'<li>{t("Accédez à vos informations")}</li><li>{t("Interrogez les documents RH")}</li>'
+                f'<li>{t("Effectuez vos démarches")}</li></ul></div></div>', unsafe_allow_html=True)
 
 
 def jauge(solde: dict | None, annee: int) -> None:
@@ -78,8 +77,8 @@ def jauge(solde: dict | None, annee: int) -> None:
     total = solde["jours_acquis"] + solde["jours_reportes"]
     restants = max(0, solde["jours_restants"])
     part = round(100 * min(1, restants / total)) if total else 0
-    st.markdown(f'<div class="arg-jauge">Congés {annee}<div class="arg-tube" aria-hidden="true"><i style="--part:{part}"></i></div>'
-                f'<b>{_jours(restants)} restant{"s" if restants > 1 else ""}</b> sur {total}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="arg-jauge">{t("Congés {annee}", annee=annee)}<div class="arg-tube" aria-hidden="true"><i style="--part:{part}"></i></div>'
+                + tn("<b>{n} jour restant</b> sur {total}", "<b>{n} jours restants</b> sur {total}", restants, total=total) + "</div>", unsafe_allow_html=True)
 
 
 def code_barres(texte: str) -> str:
@@ -123,7 +122,7 @@ def _plaquette_et_legende(solde: dict) -> tuple[str, str]:
     libres = total - pris - attente
     etats = ["pris"] * pris + ["attente"] * attente + ["libre"] * libres
     plaquette_ = _alveoles(etats) if total else ""
-    texte_legende = "".join(f'<span style="--c:{couleur}">{n} {texte}</span>' for n, texte, couleur in (
+    texte_legende = "".join(f'<span style="--c:{couleur}">{n} {t(texte)}</span>' for n, texte, couleur in (
         (libres, "à prendre", "var(--methylene)"), (attente, "en attente de réponse", "var(--argan)"),
         (pris, "pris ou approuvés", "#C3CBD8")))
     return plaquette_, f'<div class="arg-legende">{texte_legende}</div>'
@@ -137,5 +136,6 @@ def solde_conges(solde: dict) -> None:
     """Plaquette, nombre de jours restants et légende : les trois se lisent ensemble."""
     plaquette_, legende = _plaquette_et_legende(solde)
     n = solde["jours_restants"]
-    st.markdown(f'<div class="arg-solde">{plaquette_}<div><strong>{n}</strong>jour{"s" if n > 1 else ""} restant{"s" if n > 1 else ""} '
-                f'sur {solde["jours_acquis"] + solde["jours_reportes"]}{legende}</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="arg-solde">{plaquette_}<div><strong>{n}</strong>'
+                + tn("jour restant sur {total}", "jours restants sur {total}", n, total=solde["jours_acquis"] + solde["jours_reportes"])
+                + f"{legende}</div></div>", unsafe_allow_html=True)

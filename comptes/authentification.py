@@ -4,6 +4,7 @@ import unicodedata
 
 from donnees.base_donnees import ouvrir
 from comptes.securite import hacher, verifier
+from langues import t
 
 LONGUEUR_MIN = 12      # règle de corpus/charte_informatique.md
 ECHECS_MAX = 5
@@ -32,13 +33,14 @@ def inscrire(nom: str, email: str, matricule: str, mot_de_passe: str, confirmati
     Le rôle n'est pas un paramètre : un compte créé ici est toujours « employe ».
     """
     if mot_de_passe != confirmation:
-        raise ErreurAuthentification("Les deux mots de passe sont différents.")
+        raise ErreurAuthentification(t("Les deux mots de passe sont différents."))
     if len(mot_de_passe) < LONGUEUR_MIN:
-        raise ErreurAuthentification(f"Le mot de passe doit contenir au moins {LONGUEUR_MIN} caractères.")
+        raise ErreurAuthentification(t("Le mot de passe doit contenir au moins {longueur_min} caractères.",
+                                       longueur_min=LONGUEUR_MIN))
 
     # Même message dans tous les cas : on ne révèle pas quelle information est fausse.
-    refus = ErreurAuthentification("Inscription impossible avec ces informations. Vérifiez-les ou "
-                                   "contactez le service RH. Si vous avez déjà un compte, connectez-vous.")
+    refus = ErreurAuthentification(t("Inscription impossible avec ces informations. Vérifiez-les ou contactez le service RH. "
+                                     "Si vous avez déjà un compte, connectez-vous."))
     with ouvrir() as c:
         employe = c.execute(
             "SELECT id, nom FROM employes WHERE email = ? AND matricule = ? AND date_sortie IS NULL",
@@ -63,7 +65,8 @@ def connecter(email: str, mot_de_passe: str) -> int:
                WHERE e.email = ?""", (email.strip().lower(),)).fetchone()
 
         if compte and _echecs_recents(c, compte["id"]) >= ECHECS_MAX:
-            raise ErreurAuthentification(f"Trop de tentatives. Réessayez dans {MINUTES_BLOCAGE} minutes.")
+            raise ErreurAuthentification(t("Trop de tentatives. Réessayez dans {minutes_blocage} minutes.",
+                                           minutes_blocage=MINUTES_BLOCAGE))
 
         # Compte inconnu : on calcule quand même un hash, pour répondre dans le même délai.
         correct = verifier(mot_de_passe, compte["mot_de_passe_hash"] if compte else _HASH_FACTICE)
@@ -72,7 +75,7 @@ def connecter(email: str, mot_de_passe: str) -> int:
 
     # L'exception est levée après la transaction : sinon, l'échec ne serait pas enregistré.
     if not accepte:
-        raise ErreurAuthentification("Email ou mot de passe incorrect.")
+        raise ErreurAuthentification(t("Email ou mot de passe incorrect."))
     return compte["id"]
 
 

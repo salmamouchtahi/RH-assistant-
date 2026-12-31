@@ -5,6 +5,7 @@ la clé et le nom du modèle changent (séance 5, § 7.2).
 """
 import os
 from pathlib import Path
+from langues import t
 
 ENTREPRISE = "Laboratoires Argane"      # fictive ; les documents de corpus/ portent le même nom
 
@@ -46,7 +47,8 @@ FOURNISSEUR = os.environ.get("FOURNISSEUR", "openrouter").lower()
 FOURNISSEUR_EMBEDDING = os.environ.get("FOURNISSEUR_EMBEDDING", FOURNISSEUR).lower()
 for _nom in (FOURNISSEUR, FOURNISSEUR_EMBEDDING):
     if _nom not in FOURNISSEURS:
-        raise ErreurConfiguration(f"Fournisseur inconnu : {_nom}. Choix : {' ou '.join(FOURNISSEURS)}.")
+        raise ErreurConfiguration(t("Fournisseur inconnu : {nom}. Choix : {fournisseurs}.",
+                                    nom=_nom, fournisseurs=" ou ".join(FOURNISSEURS)))
 MODELE = os.environ.get("MODELE") or FOURNISSEURS[FOURNISSEUR]["modele"]
 MODELE_EMBEDDING = os.environ.get("MODELE_EMBEDDING") or FOURNISSEURS[FOURNISSEUR_EMBEDDING]["embedding"]
 
@@ -60,7 +62,7 @@ def creer_client(fournisseur: str = FOURNISSEUR):
     reglages = FOURNISSEURS[fournisseur]
     cle = os.environ.get(reglages["cle"])
     if not cle:
-        raise ErreurConfiguration(f"Clé absente : ajoutez {reglages['cle']} dans le fichier .env.")
+        raise ErreurConfiguration(t("Clé absente : ajoutez {cle} dans le fichier .env.", cle=reglages["cle"]))
 
     from openai import OpenAI  # importé ici : les étapes 1 et 2 n'en ont pas besoin
     return OpenAI(base_url=reglages["base_url"], api_key=cle, timeout=60)
@@ -70,13 +72,14 @@ def reglages_juge() -> tuple[str, str]:
     """(fournisseur, modèle) du LLM juge. Il doit être différent du générateur (séance 6, § 9.3)."""
     fournisseur = os.environ.get("FOURNISSEUR_JUGE", FOURNISSEUR).lower()
     if fournisseur not in FOURNISSEURS:
-        raise ErreurConfiguration(f"Fournisseur inconnu : {fournisseur}. Choix : {' ou '.join(FOURNISSEURS)}.")
+        raise ErreurConfiguration(t("Fournisseur inconnu : {fournisseur}. Choix : {fournisseurs}.",
+                                    fournisseur=fournisseur, fournisseurs=" ou ".join(FOURNISSEURS)))
     modele = os.environ.get("MODELE_JUGE") or FOURNISSEURS[fournisseur]["modele"]
 
     def nom_court(m: str) -> str:            # « google/gemini-x:free » et « gemini-x » : même modèle
         return m.split("/")[-1].removesuffix(":free")
 
     if nom_court(modele) == nom_court(MODELE):
-        raise ErreurConfiguration("Le juge et le générateur sont le même modèle : il jugerait ses propres "
-                                  "réponses. Définissez MODELE_JUGE (et FOURNISSEUR_JUGE) dans .env.")
+        raise ErreurConfiguration(t("Le juge et le générateur sont le même modèle : il jugerait ses propres réponses. "
+                                    "Définissez MODELE_JUGE (et FOURNISSEUR_JUGE) dans .env."))
     return fournisseur, modele
