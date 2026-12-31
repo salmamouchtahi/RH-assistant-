@@ -1,0 +1,88 @@
+/* Accueil : la question d'abord, sur le seul grand aplat de couleur de l'application. */
+.st-key-accueil_tete { background: var(--methylene); border-radius: 18px; padding: 2rem 2.2rem; color: #fff; }
+.st-key-accueil_tete :is(h2, p, label) { color: #fff; }
+.st-key-accueil_tete h2 { font-size: 2.1rem; padding: 0 0 .3rem; }
+.st-key-accueil_tete [data-testid="stForm"] { background: transparent; border: 0; padding: .6rem 0 0; }
+.st-key-accueil_tete [data-testid="stTextInputRootElement"] { background: #fff; border-color: #fff; }
+.st-key-accueil_tete .stFormSubmitButton button[kind="primaryFormSubmit"] { background: var(--eosine-fonce); border-color: var(--eosine-fonce); box-shadow: 0 3px 0 #86133A; }
+.st-key-accueil_tete .arg-plaquette { gap: 6px; padding: 11px; }
+.st-key-accueil_tete .arg-alveole { width: 22px; height: 22px; }
+.st-key-accueil_tete .arg-alveole b { width: 17px; height: 17px; }
+.st-key-accueil_tete .arg-alveole b::after { top: 7px; }
+.st-key-accueil_tete .arg-legende { margin: .7em 0 0; font-size: .9rem; }
+.st-key-accueil_tete .arg-legende span::before { box-shadow: 0 0 0 1.5px #fff; }
+/* Ordonnance du jour : le coin est plié, chaque rappel est une prise. */
+.st-key-ordonnance { position: relative; }
+.st-key-ordonnance::after { content: ""; position: absolute; right: -1px; top: -1px; border: solid; border-width: 0 26px 26px 0;
+  border-color: transparent var(--papier) var(--alu) transparent; }
+.st-key-rapides { gap: .2rem; }
+.arg-detail { color: var(--encre-douce); }
+/* Solde de congés. */
+.arg-solde { margin-bottom: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem 2.4rem; }
+.arg-solde .arg-legende { flex-direction: column; margin: .8rem 0 0; }
+.arg-solde strong { display: block; font-size: 3.2rem; line-height: 1; font-weight: 720; font-stretch: 116%; color: var(--methylene); font-variant-numeric: tabular-nums; }
+.st-key-ordonnance { padding-bottom: 2rem; }
+.arg-prise { position: relative; margin: .2rem 0; padding-left: 2.2em; line-height: 1.4; }
+.arg-prise::before { content: ""; position: absolute; left: 0; top: .55em; width: 1.5em; height: .72em; border-radius: 99px;
+  background: linear-gradient(90deg, var(--methylene) 50%, var(--eosine) 50%); animation: arg-roule .6s ease-out both; animation-delay: calc(var(--i) * .13s); }
+@keyframes arg-roule { from { transform: translateX(-60px) rotate(-540deg); opacity: 0; } }
+/* Discussion : l'employé à droite, l'assistant à gauche. */
+.st-key-conversations { padding: 1rem; gap: .4rem; }
+.st-key-conversations button { box-shadow: none; border-color: transparent; background: transparent; padding: .45rem .7rem; font-weight: 400; }
+.st-key-conversations button:hover { background: var(--alu-clair); color: var(--encre); border-color: transparent; }
+[class*="st-key-conversation_"] button[kind="primary"] { background: var(--methylene-pale); color: var(--methylene); box-shadow: none; }
+.st-key-nouvelle button { border: 1px solid var(--methylene); color: var(--methylene); }
+.st-key-piece { background: #fff; border: 1.5px dashed var(--methylene); border-radius: var(--rayon-carte); padding: 1rem; }
+/* Exemples : des boîtes de médicament dont le rabat se soulève. */
+.st-key-idee_0 { --c: var(--methylene); --p: #E1E8F8; } .st-key-idee_1 { --c: var(--eosine); --p: #FBE3EB; }
+.st-key-idee_2 { --c: #17804A; --p: #DDF1E6; } .st-key-idee_3 { --c: #A66F00; --p: #FBEFD3; }
+[class*="st-key-idee_"] { perspective: 700px; }
+[class*="st-key-idee_"] button { position: relative; overflow: hidden; width: 100%; min-height: 6.6em; padding: 1em 5.6em 1em 1.2em; text-align: left;
+  justify-content: flex-start; border: 1.5px solid var(--c); border-radius: 5px; box-shadow: 5px 5px 0 var(--p); color: var(--encre);
+  background: linear-gradient(104deg, #fff 0 76%, var(--p) 76% 79%, var(--c) 79%); transition: transform .2s ease-out, box-shadow .2s ease-out; }
+[class*="st-key-idee_"] button p { font-weight: 650; font-size: 1.05em; }
+[class*="st-key-idee_"] button [data-testid="stIconMaterial"] { position: absolute; right: .55em; top: 50%; transform: translateY(-50%); color: #fff; font-size: 2em; }
+[class*="st-key-idee_"] button:hover { transform: rotateX(9deg) translateY(-4px); box-shadow: 8px 12px 0 var(--p); border-color: var(--c); color: var(--encre); }
+[class*="st-key-idee_"] button:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--p); }
+[class*="st-key-bulle_"]:nth-last-of-type(-n+3) [data-testid="stChatMessage"] { animation: arg-bulle .35s cubic-bezier(.2,1.3,.5,1) both; }
+@keyframes arg-bulle { from { transform: scale(.85); opacity: 0; } }
+[class*="st-key-bulle_"] [data-testid="stChatMessage"] { width: fit-content; max-width: 82%; padding: .8em 1.1em; border-radius: 14px; }
+[class*="st-key-bulle_assistant"] [data-testid="stChatMessage"] { background: #fff; border: 1px solid var(--alu); }
+[class*="st-key-bulle_user"] [data-testid="stChatMessage"] { background: var(--methylene-pale); margin-left: auto; flex-direction: row-reverse; }
+/* Badge du profil. */
+.st-key-profil { position: relative; border-top: 10px solid var(--methylene); padding-top: 2rem; }
+.st-key-profil::before { content: ""; position: absolute; left: 50%; top: .5em; width: 62px; height: 11px; margin-left: -31px; border-radius: 99px;
+  background: var(--papier); box-shadow: inset 0 1px 3px rgba(20,33,61,.4); }
+.arg-barres { display: flex; height: 44px; margin-top: 1.3em; gap: 2px; } .arg-barres i { background: var(--encre); width: calc(var(--l) * 1px); }
+/* Profil. */
+.arg-identite { display: flex; align-items: center; gap: 1.1em; margin-bottom: 1.2em; }
+.arg-identite .arg-avatar { font-size: 1.5em; }
+.arg-fiche { display: grid; grid-template-columns: max-content 1fr; gap: .55em 1.4em; margin: 0; }
+.arg-fiche { font-size: .95rem; }
+.arg-fiche dt { font-weight: 650; }
+.arg-fiche dd { margin: 0; overflow-wrap: anywhere; }
+.arg-frise { list-style: none; margin: 0; padding: 0 0 0 1.4em; }
+.arg-frise li { position: relative; margin: 0; padding: 0 0 1.1em .6em; border-left: 2px solid var(--alu); }
+.arg-frise li:last-child { border-color: transparent; }
+.arg-frise li::before { content: ""; position: absolute; left: -7px; top: .35em; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--methylene); }
+/* Calendrier d'équipe. */
+.arg-mois { background: #fff; width: 100%; table-layout: fixed; border-collapse: collapse; font-size: .85em; }
+.arg-mois th { background: var(--methylene); color: #fff; text-align: left; padding: .5em; }
+.arg-mois td { vertical-align: top; height: 5.2em; padding: .45em; border: 1px solid var(--alu); overflow-wrap: anywhere; }
+.arg-mois .arg-ferie { background: var(--alu-clair); }
+.arg-mois .arg-risque { background: #FBEFD3; }
+.arg-mois .arg-depasse { background: #FBE0E8; }
+.arg-mois .arg-absent, .arg-mois .arg-possible { display: block; margin-top: .25em; padding: .1em .4em;
+  border-left: 4px solid var(--eosine); background: #fff; animation: arg-deplie .3s ease-out both;
+  animation-delay: calc(var(--j) * 14ms); transform-origin: left; }
+.arg-mois .arg-possible { border-left: 4px dashed var(--argan); }
+@keyframes arg-deplie { from { transform: scaleX(0); } }
+/* Annuaire du service RH. */
+[class*="st-key-fiche_"] { background: #fff; border: 1px solid var(--alu); border-radius: 10px; padding: .7rem .8rem; gap: .1rem; height: 100%; }
+[class*="st-key-fiche_"]:hover { border-color: var(--methylene); }
+[class*="st-key-employe_"] button { border: 0; background: transparent; padding: 0; min-height: 0; font-weight: 650; color: var(--methylene); }
+[class*="st-key-employe_"] button:hover { background: transparent; text-decoration: underline; }
+/* Lecture d'un document : une colonne étroite. */
+.st-key-lecture { padding: 1.6rem 2rem 2rem; }
+.st-key-lecture [data-testid="stMarkdownContainer"] { max-width: 72ch; line-height: 1.65; }

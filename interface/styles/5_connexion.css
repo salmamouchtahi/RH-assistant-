@@ -1,0 +1,36 @@
+/* Page de connexion : toute la page est une plaquette. Les comprimés s'enfoncent sous la souris. */
+.arg-fond { position: fixed; inset: 0; overflow: hidden; z-index: 0; background: var(--alu); }
+.arg-fond .arg-plaquette { position: absolute; left: 50%; top: 50%; grid-template-columns: repeat(20, 74px); gap: 26px; padding: 40px;
+  border: 0; border-radius: 0; transform: translate(-50%, -50%) rotate(-14deg); }
+.arg-fond .arg-alveole { width: 74px; height: 74px; pointer-events: auto; }
+.arg-fond .arg-alveole b { width: 60px; height: 60px; background: #fff; transition: transform 1.6s ease 1.2s, opacity 1.6s ease 1.2s;
+  animation: arg-vague 11s ease-in-out infinite; animation-delay: calc(var(--n) * .16s); }
+.arg-fond .arg-alveole b::after { top: 29px; left: 9px; right: 9px; background: var(--alu); }
+.arg-fond .arg-attente b { background: var(--methylene); } .arg-fond .arg-pris b { background: var(--eosine); opacity: 1; }
+.arg-fond .arg-alveole:hover b { animation: none; transform: translateY(14px) scale(.3); opacity: 0; transition: transform .16s ease-in, opacity .16s ease-in; }
+@keyframes arg-vague { 0%, 12%, 100% { transform: none; opacity: 1; } 4% { transform: scale(1.12); } 7% { transform: translateY(12px) scale(.35); opacity: 0; } }
+.st-key-connexion_carte { position: relative; z-index: 1; max-width: 1000px; margin: 3vh auto 0; background: #fff; border-radius: 18px;
+  overflow: hidden; box-shadow: 0 30px 70px rgba(20,33,61,.45), 0 0 0 10px rgba(255,255,255,.35); pointer-events: auto; padding: 1.1em;
+  animation: arg-pose .7s cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes arg-pose { from { transform: translateY(-40px) rotate(-1.5deg); opacity: 0; } }
+.arg-panneau { position: relative; overflow: hidden; min-height: 540px; border-radius: 10px; padding: 2em; color: #fff;
+  background: var(--methylene); display: flex; flex-direction: column; justify-content: space-between; }
+.arg-panneau .arg-logo { font-size: 1.15em; }
+.stApp .arg-panneau h2 { color: #fff; font-size: 1.7rem; line-height: 1.18; font-weight: 750; font-stretch: 112%; padding: 0; }
+.arg-panneau ul { list-style: none; margin: 1em 0 0; padding: 0; }
+.arg-panneau li { margin: .5em 0; padding-left: 1.9em; position: relative; }
+.arg-panneau li::before { content: ""; position: absolute; left: 0; top: .28em; width: 1.1em; height: 1.1em; border-radius: 50%;
+  background: linear-gradient(transparent 45%, #fff 45% 55%, transparent 55%), var(--argan); }
+/* Gélule qui s'ouvre et libère ses granules. */
+.arg-ouverture { position: relative; width: 210px; height: 150px; margin: .5em auto; }
+.arg-ouverture i { position: absolute; top: 36px; width: 92px; height: 72px; animation: 5s ease-in-out infinite; }
+.arg-ouverture i:nth-of-type(1) { left: 14px; background: #fff; border-radius: 99px 0 0 99px; animation-name: arg-ouvre-g; transform-origin: 100% 100%; }
+.arg-ouverture i:nth-of-type(2) { left: 106px; background: var(--eosine); border-radius: 0 99px 99px 0; animation-name: arg-ouvre-d; transform-origin: 0 100%; }
+.arg-ouverture u { position: absolute; left: calc(86px + var(--x) * 1px); top: 62px; width: 11px; height: 11px; border-radius: 50%; background: var(--argan);
+  opacity: 0; animation: arg-granule 5s ease-in infinite; animation-delay: calc(var(--n) * 70ms); }
+@keyframes arg-ouvre-g { 0%, 18%, 82%, 100% { transform: none; } 32%, 66% { transform: translateX(-16px) rotate(-24deg); } }
+@keyframes arg-ouvre-d { 0%, 18%, 82%, 100% { transform: none; } 32%, 66% { transform: translateX(16px) rotate(24deg); } }
+@keyframes arg-granule { 0%, 28% { opacity: 0; transform: none; } 31% { opacity: 1; transform: translateY(-14px); }
+  56% { opacity: 1; transform: translate(calc(var(--x) * .7px), 86px); } 62%, 100% { opacity: 0; transform: translate(calc(var(--x) * .7px), 92px); } }
+.st-key-connexion_carte [data-testid="stForm"] { border: 0; padding: 0; }
+.arg-panneau .arg-gelule i:first-child { background: #fff; }

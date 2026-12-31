@@ -1,0 +1,9 @@
+.env
+rh.db
+index.npy
+index.json
+resultats_*.csv
+verification_juge.csv
+cache_evaluation.json
+__pycache__/
+.venv/

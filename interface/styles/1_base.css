@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap');
+/* Couleurs, police, boutons et cartes. Les autres fichiers n'utilisent que ces variables. */
+:root {
+  --methylene: #1F3FA8; --methylene-pale: #E1E8F8;
+  --eosine: #D9366A; --eosine-fonce: #C22457; --argan: #D99A1C;
+  --encre: #14213D; --encre-douce: #4A5876; --papier: #F4F6FA;
+  --alu: #D5DBE5; --alu-clair: #EDF0F5; --alu-ombre: #A9B3C4;
+  --rayon-carte: 14px; --rayon-champ: 8px;
+}
+/* Police : pas de règle sur « span », les icônes de Streamlit en dépendent. */
+.stApp, .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp p, .stApp label, .stApp input, .stApp textarea, .stApp button,
+.stApp td, .stApp th, .stApp [data-testid="stMarkdownContainer"] { font-family: 'Archivo', 'Segoe UI', Arial, sans-serif; }
+.stApp h1, .stApp h2 { font-stretch: 116%; font-weight: 720; letter-spacing: -.015em; }
+.stApp h3 { font-stretch: 108%; font-weight: 660; font-size: 1.3rem; }
+.stApp h4 { font-weight: 660; font-size: 1.05rem; }
+[data-testid="stMetricValue"] { font-stretch: 112%; font-weight: 700; font-variant-numeric: tabular-nums; }
+.stApp { background: var(--papier); }
+[data-testid="stMainBlockContainer"] { max-width: 1180px; padding-top: 2.2rem; padding-bottom: 4rem; }
+/* Cartes : seulement ce qui forme un bloc à part. */
+.st-key-ordonnance, .st-key-rapides, .st-key-solde, .st-key-documents, .st-key-faq, .st-key-profil, .st-key-historique,
+.st-key-lecture, .st-key-conversations, [data-testid="stForm"], [data-testid="stExpander"] details {
+  background: #fff; border: 1px solid var(--alu); border-radius: var(--rayon-carte); }
+.st-key-ordonnance, .st-key-rapides, .st-key-solde, .st-key-documents, .st-key-faq, .st-key-profil, .st-key-historique,
+.st-key-lecture, [data-testid="stForm"] { padding: 1.3rem 1.4rem; }
+[data-testid="stExpander"] details { overflow: hidden; }
+[data-testid="stExpander"] [data-testid="stForm"], .st-key-faq [data-testid="stExpander"] details { border: 0; padding: 0; }
+.st-key-faq [data-testid="stExpander"] details { border-bottom: 1px solid var(--alu-clair); border-radius: 0; }
+.st-key-faq [data-testid="stVerticalBlock"], .st-key-faq { gap: .3rem; }
+/* Boutons : le bouton principal s'enfonce comme une alvéole que l'on presse, les autres restent plats. */
+.stButton button, .stFormSubmitButton button, .stDownloadButton button { border-radius: var(--rayon-champ);
+  transition: transform .08s ease-out, box-shadow .08s ease-out, background .12s; }
+.stButton button[kind="primary"], .stFormSubmitButton button[kind="primaryFormSubmit"] { box-shadow: 0 3px 0 #142C78; font-weight: 650; }
+.stButton button[kind="primary"]:active, .stFormSubmitButton button[kind="primaryFormSubmit"]:active {
+  transform: translateY(3px); box-shadow: 0 0 0 #142C78; }
+.stButton button:disabled { opacity: .5; box-shadow: none; }
+.stApp button:focus-visible { outline: 3px solid var(--eosine); outline-offset: 2px; }
+/* Un libellé trop long passe à la ligne au lieu d'être coupé. */
+.stApp button .stMarkdownEllipsis, .stApp button .stMarkdownEllipsis p { white-space: normal; overflow: visible; text-overflow: clip; }
+/* Listes de boutons : toute la largeur, alignées à gauche, sans contour. */
+[class*="st-key-nav_"], [class*="st-key-rapide_"], [class*="st-key-doc_"], [class*="st-key-employe_"], [class*="st-key-idee_"],
+[class*="st-key-conversation_"], .st-key-nouvelle, .st-key-supprimer, .st-key-ouvrir_profil { width: 100%; }
+:is([class*="st-key-nav_"], [class*="st-key-rapide_"], [class*="st-key-doc_"], [class*="st-key-employe_"], [class*="st-key-idee_"],
+  .st-key-conversations, .st-key-ouvrir_profil) .stButton :is(button, button > div, button > div > span) {
+  width: 100%; justify-content: flex-start; text-align: left; }
+:is([class*="st-key-rapide_"], [class*="st-key-doc_"]) button { border-color: transparent; background: transparent; padding: .5rem .6rem; }
+:is([class*="st-key-rapide_"], [class*="st-key-doc_"]) button:hover { background: var(--methylene-pale); border-color: transparent; color: var(--methylene); }
+:is([class*="st-key-rapide_"], [class*="st-key-doc_"]) [data-testid="stIconMaterial"] { color: var(--methylene); }

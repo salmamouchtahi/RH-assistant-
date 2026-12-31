@@ -1,0 +1,18 @@
+/* Petits écrans et mouvements réduits. À garder en dernier : ces règles remplacent les précédentes. */
+@media (max-width: 768px) {      /* menu replié : son bouton garde un fond, le titre commence dessous */
+  [data-testid="stHeader"] { background: var(--papier); }
+  [data-testid="stMainBlockContainer"] { padding-top: 4.2rem; }
+}
+@media (max-width: 640px) {
+  .arg-panneau { min-height: 0; } .arg-ouverture { display: none; } .st-key-connexion_carte { margin-top: 0; }
+  .stApp .arg-panneau h2 { font-size: 1.5rem; }
+  .st-key-accueil_tete { padding: 1.3rem 1.2rem; }
+  .arg-plaquette { gap: 5px; padding: 9px; } .arg-alveole { width: 24px; height: 24px; }
+  .arg-alveole b { width: 19px; height: 19px; } .arg-alveole b::after { top: 8px; }
+  .st-key-conversations { max-height: 210px; overflow: auto; } [class*="st-key-idee_"] button { min-height: 5em; }
+  .st-key-lecture { padding: 1.2rem; }
+  .arg-mois { font-size: .68em; } .arg-mois td, .arg-mois th { padding: .25em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp *, .stApp *::before, .stApp *::after { animation: none !important; transition: none !important; }
+}

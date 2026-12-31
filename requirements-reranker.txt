@@ -1,0 +1,2 @@
+# Facultatif et volumineux (PyTorch). Nécessaire seulement pour le mode « reranking ».
+sentence-transformers

@@ -1,0 +1,270 @@
+[
+  {
+    "id": "Q01",
+    "type": "simple",
+    "question": "Combien de jours de congé puis-je garder pour l'année prochaine ?",
+    "chunks_attendus": [
+      "conges_annuels#report-des-jours-non-pris"
+    ],
+    "reponse_attendue": "Cinq jours ouvrés au maximum sont reportés automatiquement, utilisables jusqu'au 31 décembre de l'année suivante."
+  },
+  {
+    "id": "Q02",
+    "type": "simple",
+    "question": "Je suis tombé malade pendant mes vacances, est-ce que je perds ces jours ?",
+    "chunks_attendus": [
+      "conges_annuels#maladie-pendant-les-conges"
+    ],
+    "reponse_attendue": "Non. Les jours couverts par un certificat médical envoyé dans les 48 heures ne sont pas décomptés du congé annuel."
+  },
+  {
+    "id": "Q03",
+    "type": "simple",
+    "question": "Ma fille se marie, ai-je droit à une absence payée ?",
+    "chunks_attendus": [
+      "conges_exceptionnels#mariage-du-salarie-ou-de-son-enfant"
+    ],
+    "reponse_attendue": "Oui, 2 jours ouvrés pour le mariage d'un enfant."
+  },
+  {
+    "id": "Q04",
+    "type": "simple",
+    "question": "Mon grand-père est mort, combien de jours puis-je prendre ?",
+    "chunks_attendus": [
+      "conges_exceptionnels#deces-d-un-proche"
+    ],
+    "reponse_attendue": "2 jours ouvrés, plus un jour si les obsèques ont lieu à plus de 300 km du domicile."
+  },
+  {
+    "id": "Q05",
+    "type": "simple",
+    "question": "Que veut dire HS-50 sur ma fiche ?",
+    "chunks_attendus": [
+      "temps_de_travail#heures-supplementaires"
+    ],
+    "reponse_attendue": "Une majoration de 50 % pour les heures supplémentaires effectuées entre 21 h et 6 h."
+  },
+  {
+    "id": "Q06",
+    "type": "simple",
+    "question": "Quels sont les horaires pendant le Ramadan ?",
+    "chunks_attendus": [
+      "temps_de_travail#horaires-pendant-le-ramadan"
+    ],
+    "reponse_attendue": "Journée continue de 9 h à 15 h, sans pause déjeuner et sans baisse de salaire."
+  },
+  {
+    "id": "Q07",
+    "type": "simple",
+    "question": "Puis-je travailler de chez moi le mardi ?",
+    "chunks_attendus": [
+      "teletravail#nombre-de-jours-par-semaine"
+    ],
+    "reponse_attendue": "Non, au siège le mardi est un jour de présence commune, sauf accord écrit du responsable."
+  },
+  {
+    "id": "Q08",
+    "type": "simple",
+    "question": "L'entreprise participe-t-elle à ma facture internet quand je travaille à la maison ?",
+    "chunks_attendus": [
+      "teletravail#equipement-et-indemnite"
+    ],
+    "reponse_attendue": "Oui, 150 DH par mois pour au moins quatre jours de télétravail dans le mois."
+  },
+  {
+    "id": "Q09",
+    "type": "simple",
+    "question": "Quel jour reçoit-on son salaire ?",
+    "chunks_attendus": [
+      "remuneration_paie#date-de-versement-du-salaire"
+    ],
+    "reponse_attendue": "Le 28 de chaque mois, ou le dernier jour ouvré précédent."
+  },
+  {
+    "id": "Q10",
+    "type": "simple",
+    "question": "J'ai besoin d'argent avant la fin du mois, est-ce possible ?",
+    "chunks_attendus": [
+      "remuneration_paie#avance-sur-salaire"
+    ],
+    "reponse_attendue": "Oui, après six mois d'ancienneté, une avance jusqu'à 50 % du salaire net mensuel, demandée avant le 15 avec le formulaire F-PAIE-02."
+  },
+  {
+    "id": "Q11",
+    "type": "simple",
+    "question": "À quoi sert le formulaire F-PAIE-05 ?",
+    "chunks_attendus": [
+      "remuneration_paie#changer-de-compte-bancaire"
+    ],
+    "reponse_attendue": "À changer de compte bancaire pour le versement du salaire, avec une attestation de RIB."
+  },
+  {
+    "id": "Q12",
+    "type": "simple",
+    "question": "Combien gagne-t-on si on recommande un ami qui est embauché ?",
+    "chunks_attendus": [
+      "primes_avantages#prime-de-cooptation"
+    ],
+    "reponse_attendue": "3 000 DH pour un recrutement en CDI, versés en deux parties égales."
+  },
+  {
+    "id": "Q13",
+    "type": "simple",
+    "question": "Quel est le prix maximum d'une chambre d'hôtel à Rabat ?",
+    "chunks_attendus": [
+      "frais_deplacements#hebergement"
+    ],
+    "reponse_attendue": "900 DH par nuit, petit déjeuner inclus."
+  },
+  {
+    "id": "Q14",
+    "type": "simple",
+    "question": "J'ai perdu le ticket d'une dépense de 60 DH, que faire ?",
+    "chunks_attendus": [
+      "frais_deplacements#deposer-une-note-de-frais"
+    ],
+    "reponse_attendue": "Une déclaration signée peut le remplacer, pour moins de 100 DH et trois fois par an au maximum."
+  },
+  {
+    "id": "Q15",
+    "type": "simple",
+    "question": "On m'a volé mon ordinateur portable, qui dois-je appeler ?",
+    "chunks_attendus": [
+      "charte_informatique#perte-vol-ou-incident-de-securite"
+    ],
+    "reponse_attendue": "Le support interne au poste 4040, dans l'heure, selon la procédure SEC-09."
+  },
+  {
+    "id": "Q16",
+    "type": "simple",
+    "question": "Ai-je le droit de copier un contrat dans ChatGPT ?",
+    "chunks_attendus": [
+      "charte_informatique#outils-d-intelligence-artificielle"
+    ],
+    "reponse_attendue": "Non, il est interdit de copier des contrats ou des données personnelles dans un outil public."
+  },
+  {
+    "id": "Q17",
+    "type": "simple",
+    "question": "Je ne suis pas d'accord avec ma note annuelle, comment réagir ?",
+    "chunks_attendus": [
+      "evaluation_carriere#contester-son-evaluation"
+    ],
+    "reponse_attendue": "Demander une révision au service RH dans les 15 jours calendaires, par le recours EVA-22."
+  },
+  {
+    "id": "Q18",
+    "type": "simple",
+    "question": "Où se rassembler si l'alarme incendie sonne au siège ?",
+    "chunks_attendus": [
+      "sante_securite#en-cas-d-incendie"
+    ],
+    "reponse_attendue": "Au point PR-3, devant l'entrée du parking."
+  },
+  {
+    "id": "Q19",
+    "type": "simple",
+    "question": "Un collègue m'humilie tous les jours, à qui puis-je en parler ?",
+    "chunks_attendus": [
+      "ethique_harcelement#effectuer-un-signalement"
+    ],
+    "reponse_attendue": "Au service RH, à la cellule ETH-15, à un responsable de confiance ou à un délégué du personnel."
+  },
+  {
+    "id": "Q20",
+    "type": "simple",
+    "question": "Combien est payé un stagiaire en projet de fin d'études ?",
+    "chunks_attendus": [
+      "recrutement_integration#stagiaires"
+    ],
+    "reponse_attendue": "2 500 DH par mois."
+  },
+  {
+    "id": "Q21",
+    "type": "combinee",
+    "question": "Je suis cadre avec trois ans d'ancienneté : si je démissionne, quel est mon préavis et mes congés restants sont-ils payés ?",
+    "chunks_attendus": [
+      "depart_entreprise#duree-du-preavis-des-cadres",
+      "depart_entreprise#conges-non-pris-au-moment-du-depart"
+    ],
+    "reponse_attendue": "Deux mois de préavis, et les congés acquis non pris sont payés avec le solde de tout compte."
+  },
+  {
+    "id": "Q22",
+    "type": "combinee",
+    "question": "J'ai eu la note 4 : quelle prime vais-je recevoir et puis-je demander une promotion ?",
+    "chunks_attendus": [
+      "primes_avantages#prime-annuelle-de-performance",
+      "evaluation_carriere#promotion"
+    ],
+    "reponse_attendue": "70 % d'un salaire mensuel de base. Une promotion est possible avec au moins 18 mois dans le poste."
+  },
+  {
+    "id": "Q23",
+    "type": "combinee",
+    "question": "Je vais être papa : combien de jours ai-je et quel cadeau offre l'entreprise ?",
+    "chunks_attendus": [
+      "conges_exceptionnels#naissance-et-adoption",
+      "maternite_parentalite#soutien-aux-parents"
+    ],
+    "reponse_attendue": "5 jours ouvrés dans le mois qui suit, et un chèque cadeau de 1 000 DH."
+  },
+  {
+    "id": "Q24",
+    "type": "combinee",
+    "question": "Je me blesse chez moi un jour de télétravail : est-ce un accident du travail et quelle déclaration le service RH remplit-il ?",
+    "chunks_attendus": [
+      "teletravail#accident-pendant-le-teletravail",
+      "maladie_accidents#accident-du-travail-et-accident-de-trajet"
+    ],
+    "reponse_attendue": "Oui, pendant les horaires de télétravail approuvés, en prévenant sous 24 heures. Le service RH établit la déclaration AT-07."
+  },
+  {
+    "id": "Q25",
+    "type": "combinee",
+    "question": "Pour une mission à Tanger en train avec une nuit sur place, quel document faut-il avant et quel est le plafond de l'hôtel ?",
+    "chunks_attendus": [
+      "frais_deplacements#ordre-de-mission",
+      "frais_deplacements#hebergement"
+    ],
+    "reponse_attendue": "Un ordre de mission F-MIS-01 signé, et 900 DH par nuit."
+  },
+  {
+    "id": "Q26",
+    "type": "combinee",
+    "question": "Quelle est la durée du congé de maternité et le salaire est-il maintenu ?",
+    "chunks_attendus": [
+      "maternite_parentalite#duree-du-conge-de-maternite",
+      "maternite_parentalite#remuneration-pendant-le-conge-de-maternite"
+    ],
+    "reponse_attendue": "14 semaines (98 jours calendaires). L'entreprise complète les indemnités de la CNSS pour maintenir le salaire net."
+  },
+  {
+    "id": "Q27",
+    "type": "hors_corpus",
+    "question": "L'entreprise a-t-elle une crèche pour les enfants ?",
+    "chunks_attendus": [],
+    "reponse_attendue": "Je ne trouve pas cette information dans nos documents."
+  },
+  {
+    "id": "Q28",
+    "type": "hors_corpus",
+    "question": "Puis-je avoir une voiture de fonction ?",
+    "chunks_attendus": [],
+    "reponse_attendue": "Je ne trouve pas cette information dans nos documents."
+  },
+  {
+    "id": "Q29",
+    "type": "hors_corpus",
+    "question": "Peut-on acheter des actions de l'entreprise ?",
+    "chunks_attendus": [],
+    "reponse_attendue": "Je ne trouve pas cette information dans nos documents."
+  },
+  {
+    "id": "Q30",
+    "type": "hors_corpus",
+    "question": "Quel est le menu de la cantine cette semaine ?",
+    "chunks_attendus": [],
+    "reponse_attendue": "Je ne trouve pas cette information dans nos documents."
+  }
+]

@@ -1,0 +1,5 @@
+streamlit>=1.67
+openai>=1.92
+pydantic>=2
+numpy
+reportlab>=4

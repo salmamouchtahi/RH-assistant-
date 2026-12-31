@@ -1,0 +1,16 @@
+# Couleurs de base de l'interface. Le reste du thème (police, plaquette, animations) est dans interface/styles/.
+[client]
+toolbarMode = "minimal"      # cache le bouton « Deploy » et le menu de développement
+
+[theme]
+base = "light"
+primaryColor = "#1F3FA8"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDF0F5"
+textColor = "#14213D"
+borderColor = "#D5DBE5"
+font = "Archivo, 'Segoe UI', Arial, sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDF0F5"
