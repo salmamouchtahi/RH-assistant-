@@ -149,7 +149,17 @@ _INTERFACE = {
         "مكتبة ناقصة ({name}). شغّل: python -m pip install -r requirements.txt"),
     "Voir le document : {titre}": ("View the document: {titre}", "عرض الوثيقة: {titre}"),
     "Ajoutez votre justificatif avec le trombone": ("Add your supporting document with the paperclip", "أضف وثيقة الإثبات بواسطة مشبك الورق"),
-    "Posez votre question ici": ("Type your question here", "اكتب سؤالك هنا"),
+    "Écrivez votre question, ou dictez-la : français, anglais, darija": (
+        "Type your question, or dictate it: French, English, Darija", "اكتب سؤالك أو أمْلِه صوتيًا: العربية، الدارجة، الفرنسية، الإنجليزية"),
+    "Transcription en cours...": ("Transcribing...", "جارٍ تحويل الصوت إلى نص..."),
+    "Enregistrement illisible. Recommencez.": ("Unreadable recording. Please try again.", "تعذرت قراءة التسجيل. حاول مرة أخرى."),
+    "Enregistrement trop long : {n} minutes au maximum.": (
+        "Recording too long: {n} minutes maximum.", "التسجيل طويل جدًا. الحد الأقصى بالدقائق: {n}."),
+    "Je n'ai rien entendu. Vérifiez votre micro et recommencez.": (
+        "I didn't hear anything. Check your microphone and try again.", "لم أسمع شيئًا. تحقق من الميكروفون وحاول مرة أخرى."),
+    "À l'oral, je comprends le français, l'anglais et l'arabe, darija comprise. Recommencez, ou écrivez votre question.": (
+        "I understand spoken French, English and Arabic, including Darija. Try again, or type your question.",
+        "أفهم الكلام المنطوق بالعربية، بما فيها الدارجة، وبالفرنسية والإنجليزية. حاول مرة أخرى أو اكتب سؤالك."),
     "Répondez d'abord à la confirmation ci-dessus, puis posez votre question.": (
         "Reply to the confirmation above first, then ask your question.", "أجب أولًا عن طلب التأكيد أعلاه، ثم اطرح سؤالك."),
     "Recherche en cours...": ("Searching...", "جارٍ البحث..."),

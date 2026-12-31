@@ -2,7 +2,7 @@
 import streamlit as st
 
 from interface import theme
-from interface.affichage import afficher_annonce, annoncer, periode
+from interface.affichage import afficher_annonce, annoncer, en_arabe, lisible, periode
 from metier import documents, historique, validation_conges as vc
 from metier.conges import REMARQUE_JUSTIFICATIF, ErreurMetier
 from langues import t
@@ -105,12 +105,13 @@ def _confirmation(utilisateur: dict, demande: dict) -> None:
 
 # ---------- Justificatif : ajouté avec le trombone, gardé en session, jamais transmis au LLM ----------
 
-def _lire_saisie(saisie) -> tuple[str, tuple[str, bytes] | None]:
-    """Texte et fichier de la barre de question. L'un des deux peut manquer."""
+def _lire_saisie(saisie) -> tuple[str, tuple[str, bytes] | None, bytes | None]:
+    """Texte, fichier et enregistrement de la barre de question. Chacun peut manquer."""
     if saisie is None or isinstance(saisie, str):
-        return (saisie or "").strip(), None
-    fichiers = saisie.files or []
-    return (saisie.text or "").strip(), (fichiers[0].name, fichiers[0].getvalue()) if fichiers else None
+        return (saisie or "").strip(), None, None
+    fichiers, son = saisie.files or [], saisie.get("audio")
+    return ((saisie.text or "").strip(), (fichiers[0].name, fichiers[0].getvalue()) if fichiers else None,
+            son.getvalue() if son else None)
 
 
 def _remettre(utilisateur: dict, numero: int) -> None:
@@ -170,10 +171,11 @@ def _conversations(utilisateur: dict) -> None:
         st.rerun()
 
 
-def _bulle(role: str, numero: int):
-    """La clé du conteneur porte le rôle : theme.py place l'employé à droite et l'assistant à gauche."""
+def _bulle(role: str, numero: int, texte: str):
+    """La clé du conteneur porte le rôle (l'employé à droite, l'assistant à gauche) et le sens de lecture du texte."""
+    sens = "rtl" if en_arabe(texte) else "ltr"
     icone = ":material/person:" if role == "user" else ":material/smart_toy:"
-    return st.container(key=f"bulle_{role}_{numero}").chat_message(role, avatar=icone)
+    return st.container(key=f"bulle_{role}_{numero}_{sens}").chat_message(role, avatar=icone)
 
 
 def _ouvrir_document(code: str) -> None:
@@ -222,12 +224,12 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
     fil = st.container(key="fil") if accueil else st.container(key="fil", height=480, border=False)
     with fil:
         for i, m in enumerate(messages):
-            with _bulle(m["role"], i):
-                st.markdown(m["contenu"])
+            with _bulle(m["role"], i, m["contenu"]):
+                st.markdown(lisible(m["contenu"]))
         if en_attente:
-            with _bulle("user", len(messages)):
-                st.markdown(chat["question"])
-            with _bulle("assistant", len(messages) + 1):
+            with _bulle("user", len(messages), chat["question"]):
+                st.markdown(lisible(chat["question"]))
+            with _bulle("assistant", len(messages) + 1, t("Oui, envoyer la demande")):
                 _confirmation(utilisateur, chat["resultat"].confirmation)
         elif chat["resultat"] is not None:
             for code in dict.fromkeys(s["source"].removesuffix(".md") for s in chat["resultat"].sources):
@@ -238,9 +240,10 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
 
     # Pendant une confirmation, la barre ne sert qu'à ajouter le justificatif attendu.
     piece_attendue = en_attente and _attend_piece(chat["resultat"].confirmation) and not chat["piece"]
-    texte, piece = _lire_saisie(st.chat_input(
-        t("Ajoutez votre justificatif avec le trombone") if piece_attendue else t("Posez votre question ici"),
-        key="saisie", accept_file=True, file_type=list(vc.FORMATS), disabled=en_attente and not piece_attendue))
+    texte, piece, son = _lire_saisie(st.chat_input(
+        t("Ajoutez votre justificatif avec le trombone") if piece_attendue else t("Écrivez votre question, ou dictez-la : français, anglais, darija"),
+        key="saisie", accept_file=True, file_type=list(vc.FORMATS), accept_audio=not en_attente,
+        disabled=en_attente and not piece_attendue))
     texte = texte or rapide
     if piece:
         try:
@@ -249,16 +252,21 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
             st.error(str(erreur))
             return
         chat["piece"] = piece
-        if en_attente or not texte:
+        if en_attente or not (texte or son):
             st.rerun()
+    if son and not en_attente:
+        dictee = _transcrire(son)
+        if dictee is None:
+            return
+        texte = f"{texte or ''} {dictee}".strip()
     if not texte:
         return
     if en_attente:
         st.info(t("Répondez d'abord à la confirmation ci-dessus, puis posez votre question."))
         return
     with fil:
-        with _bulle("user", len(messages)):
-            st.markdown(texte)
+        with _bulle("user", len(messages), texte):
+            st.markdown(lisible(texte))
         try:
             with st.spinner(t("Recherche en cours...")):
                 resultat = chat["agent"].demander(texte)
@@ -267,6 +275,19 @@ def _discussion(utilisateur: dict, messages: list[dict], rapide: str | None, err
             return
     chat["question"] = texte
     _recevoir(utilisateur, resultat)
+
+
+def _transcrire(son: bytes) -> str | None:
+    """Texte de la question dictée. En cas d'échec, affiche la raison et renvoie None : l'assistant ne reçoit rien."""
+    from config import ErreurConfiguration
+    from ia.llm import ErreurLLM
+    from ia.transcription import ErreurAudio, transcrire
+    try:
+        with st.spinner(t("Transcription en cours...")):
+            return transcrire(son)
+    except (ErreurAudio, ErreurLLM, ErreurConfiguration) as erreur:
+        st.error(str(erreur))
+        return None
 
 
 def _exemples(utilisateur: dict) -> None:

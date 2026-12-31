@@ -109,3 +109,11 @@ with ouvrir() as c:
 
 initialiser()
 print("\nÉtape 6 validée.")
+
+print("--- Langue de la réponse ---")
+agent, llm = nouvel_agent("Oui.", "Yes.")
+agent.demander("Bonjour ?"), agent.demander("Hello?")
+envoyes = [m["content"] for m in llm.recus[-1]["messages"] if m["role"] == "user"]
+controle("rappel joint à la dernière question seulement",
+         envoyes == ["Bonjour ?", "Hello?" + module_agent.RAPPEL_LANGUE])
+controle("le rappel n'est pas gardé en mémoire", module_agent.RAPPEL_LANGUE not in str([m["content"] for m in agent.messages]))
