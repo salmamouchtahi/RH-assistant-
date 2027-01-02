@@ -346,6 +346,25 @@ Générateur : ____ · Juge : ____ · Recherche : ____ · Date : ____
 - Le responsable n'est pas compté dans l'effectif de son équipe.
 - Une réclamation n'est visible que par son auteur et le service RH. L'auteur peut écarter un membre RH concerné, qui n'en saura rien dans l'application.
 
+## Questions dictées
+
+Le micro de la barre de question (« Mon assistant RH ») enregistre une question en français, en anglais ou en arabe, darija marocaine comprise.
+
+- `ia/transcription.py` : contrôle l'enregistrement, puis le transcrit. Le texte obtenu suit ensuite le même parcours qu'une question écrite : mêmes droits, même confirmation avant une demande de congé.
+- La langue est reconnue automatiquement. Une autre langue est refusée avec un message.
+- L'assistant répond dans la langue de la question, écrite ou dictée, et non dans celle de l'interface (`REGLE_REPONSE` dans `ia/agent.py`).
+- Un enregistrement vide, muet ou de plus de 2 minutes est refusé avant tout envoi.
+- Le son est envoyé au fournisseur mais n'est jamais enregistré dans la base : l'historique garde seulement le texte.
+- Le micro est indisponible pendant une confirmation : on y répond avec les boutons.
+- Le navigateur demande l'autorisation d'utiliser le micro. Il l'accorde seulement sur `localhost` ou en HTTPS.
+
+| Fournisseur | Modèle par défaut |
+|---|---|
+| OpenRouter | `elevenlabs/scribe-v3` (payant, environ 0,003 $ la minute) |
+| Gemini | `gemini-3.8-flash` |
+
+Pour changer, ajouter `FOURNISSEUR_AUDIO` ou `MODELE_AUDIO` dans `.env`. Avec OpenRouter, le modèle doit accepter le format `verbose_json`, qui donne la langue reconnue. `openai/whisper-large-v3-turbo` est moins cher, mais il comprend mal la darija.
+
 ## Entreprise et thème
 
 L'entreprise fictive est un fabricant de médicaments, les **Laboratoires Argane**. Son nom est réglé dans `config.py` (`ENTREPRISE`) et écrit dans les documents de `corpus/`.
@@ -426,6 +445,7 @@ Cette commande lance tous les tests, sauf `python -m tests.test_llm`, qui exige 
 | `test_conges`, `test_interface_conges` | circuit des congés et ses écrans |
 | `test_equipe`, `test_interface_equipe` | annulations, calendrier, réclamations et leurs écrans |
 | `test_interface` | connexion, menu, pages, raccourcis, discussion |
+| `test_transcription` | questions dictées : contrôles, langues, erreurs, discussion |
 | `test_accueil` | rappels du jour, documents et fiches de paie en PDF |
 | `test_theme` | nom de l'entreprise, libellés, plaquette de congés |
 | `test_langues` | traductions complètes, documents, PDF, assistant et pages en anglais et en arabe |

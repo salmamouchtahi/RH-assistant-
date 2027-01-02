@@ -66,6 +66,78 @@ app.button(key="oui").click().run()
 controle("« Oui » : la demande est écrite", not app.exception and nb_conges() == avant + 1)
 controle("les deux échanges sont dans l'historique", len(app.chat_message) == 4)
 
+from ia.agent import Resultat
+chat = app.session_state["chat"]
+chat["resultat"] = Resultat(texte="Deux jours par semaine [1].", sources=[
+    {"numero": 1, "source": "teletravail.md", "section": "Nombre de jours par semaine"}])
+app.session_state["chat"] = chat
+app.run()
+app.button(key="source_teletravail").click().run()
+textes = [m.value for m in app.markdown]
+controle("source : le document s'ouvre à côté de la discussion", not app.exception
+         and app.session_state["page"] == "Mon assistant RH" and app.session_state["chat"]["panneau"]["code"] == "teletravail")
+controle("le passage cité est surligné, et lui seul",
+         sum("Passage cité" in m for m in textes) == 1 and any("[1]" in m and "Passage cité" in m for m in textes)
+         and any("Nombre de jours par semaine" in m for m in textes) and any("Lieu de télétravail" in m for m in textes))
+app.button(key="source_teletravail").click().run()
+controle("un second clic referme le document", app.session_state["chat"]["panneau"] is None)
+app.button(key="source_teletravail").click().run()
+def disposition(app) -> str:
+    """État des trois colonnes : le CSS en déduit leurs largeurs (historique, seule ou document)."""
+    return next(m.value.split("arg-etat-")[1].split('"')[0] for m in app.markdown
+                if m.value.startswith('<span class="arg-etat '))
+
+
+controle("document ouvert : l'historique se replie", disposition(app) == "document")
+app.button(key="panneau_fermer").click().run()
+controle("la croix referme le document, l'historique revient", not app.exception
+         and app.session_state["chat"]["panneau"] is None and disposition(app) == "historique")
+
+app.button(key="basculer_historique").click().run()
+controle("l'historique se masque", not app.exception and disposition(app) == "seule"
+         and any(b.key == "nouvelle_barre" for b in app.button))
+app.button(key="basculer_historique").click().run()
+controle("et se réaffiche", disposition(app) == "historique")
+
+from metier import historique  # noqa: E402
+with ouvrir() as c:      # Youssef est l'employé n° 2
+    youssef = c.execute("SELECT id FROM utilisateurs WHERE employe_id = 2").fetchone()[0]
+cid = app.session_state["chat"]["conversation_id"]
+app.button(key=f"renommer_bouton_{cid}").click().run()
+app.text_input(key=f"titre_{cid}").input("   ").run()
+controle("⋯ > Renommer : titre vide refusé", any(b.key == f"enregistrer_titre_{cid}" for b in app.button)
+         and historique.lister(youssef)[0]["titre"] != "")
+app.text_input(key=f"titre_{cid}").input("Mon mariage").run()      # Entrée enregistre
+controle("⋯ > Renommer", not app.exception and historique.lister(youssef)[0]["titre"] == "Mon mariage"
+         and any(b.label == "Mon mariage" for b in app.button))
+app.button(key=f"epingler_{cid}").click().run()
+controle("⋯ > Épingler", historique.lister(youssef)[0]["epinglee"] and "Épinglées" in "".join(m.value for m in app.markdown))
+app.button(key=f"supprimer_{cid}").click().run()
+controle("⋯ > Supprimer demande une confirmation", historique.lister(youssef) and
+         any(b.key == f"confirmer_suppression_{cid}" for b in app.button))
+app.button(key=f"confirmer_suppression_{cid}").click().run()
+controle("suppression confirmée : nouvelle conversation", not app.exception and historique.lister(youssef) == []
+         and app.session_state["chat"]["conversation_id"] is None)
+
+ancienne = historique.enregistrer(youssef, None, "Télétravail ?", "Deux jours [1].\n\n**Sources**\n"
+                                  "- [1] teletravail.md, section « Nombre de jours par semaine »")
+historique.enregistrer(youssef, ancienne, "Et les congés ?", "Demandez-les à l'avance [2].\n\n**Sources**\n"
+                       "- [2] conges_annuels.md, section « Délai pour déposer une demande »")
+app.run()
+app.button(key=f"conversation_{ancienne}").click().run()
+controle("conversation rouverte : ses sources sont toujours là", not app.exception
+         and any(b.key == "source_conges_annuels" for b in app.button) and any(b.key == "source_1_teletravail" for b in app.button))
+app.button(key="source_1_teletravail").click().run()
+panneau = app.session_state["chat"]["panneau"]
+controle("la source d'une ancienne réponse ouvre son document, passage surligné", not app.exception
+         and panneau["code"] == "teletravail" and panneau["cites"][0]["section"] == "Nombre de jours par semaine"
+         and any("Passage cité" in m.value for m in app.markdown))
+app.button(key="source_conges_annuels").click().run()
+controle("la barre ouvre le document de la dernière réponse", app.session_state["chat"]["panneau"]["code"] == "conges_annuels")
+app.button(key="panneau_fermer").click().run()
+app.button(key="nouvelle").click().run()
+historique.supprimer(youssef, ancienne)
+
 for page in ("Mes demandes", "Mes documents", "Profil"):
     cliquer(app, page)
     controle(f"{page} s'affiche", not app.exception and app.title[0].value == page)

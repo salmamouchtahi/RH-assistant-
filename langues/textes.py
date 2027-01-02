@@ -110,9 +110,9 @@ _INTERFACE = {
     "Quelles sont les règles du télétravail ?": ("What are the remote work rules?", "ما هي قواعد العمل عن بُعد؟"),
     "Quel était mon dernier salaire net ?": ("What was my latest net salary?", "كم كان آخر أجر صافٍ تقاضيته؟"),
     "Bonjour {prenom}, que voulez-vous savoir ?": ("Hello {prenom}, what would you like to know?", "مرحبًا {prenom}، ماذا تريد أن تعرف؟"),
-    "Posez votre question en bas de la page, ou ouvrez une de ces boîtes.": (
-        "Type your question at the bottom of the page, or open one of these boxes.",
-        "اكتب سؤالك أسفل الصفحة، أو افتح إحدى هذه العلب."),
+    "Posez votre question ci-dessous, ou choisissez une suggestion.": (
+        "Type your question below, or pick a suggestion.",
+        "اكتب سؤالك أدناه، أو اختر أحد الاقتراحات."),
     "Chargement des documents...": ("Loading documents...", "جارٍ تحميل الوثائق..."),
     "Recherche dans les documents indisponible. {erreur}": ("Document search is unavailable. {erreur}", "البحث في الوثائق غير متاح. {erreur}"),
     "[{numero}] {source}, section « {section} »": ("[{numero}] {source}, section “{section}”", "[{numero}] {source}، قسم «{section}»"),
@@ -141,15 +141,45 @@ _INTERFACE = {
     "Retirer le document": ("Remove the document", "إزالة الوثيقة"),
     "Nouvelle conversation": ("New conversation", "محادثة جديدة"),
     "Historique": ("History", "السجل"),
+    "Épinglées": ("Pinned", "المثبّتة"),
+    "Récentes": ("Recent", "الأحدث"),
+    "Renommer": ("Rename", "إعادة التسمية"),
+    "Épingler": ("Pin", "تثبيت"),
+    "Désépingler": ("Unpin", "إلغاء التثبيت"),
+    "Supprimer": ("Delete", "حذف"),
+    "Supprimer définitivement cette conversation ?": ("Delete this conversation permanently?", "حذف هذه المحادثة نهائيًا؟"),
+    "Oui, supprimer": ("Yes, delete", "نعم، احذف"),
+    "Titre de la conversation": ("Conversation title", "عنوان المحادثة"),
+    "Enregistrer": ("Save", "حفظ"),
+    "Annuler": ("Cancel", "إلغاء"),
+    "Le titre ne peut pas être vide.": ("The title cannot be empty.", "لا يمكن أن يكون العنوان فارغًا."),
+    "Le titre ne doit pas dépasser {n} caractères.": ("The title must not exceed {n} characters.", "يجب ألا يتجاوز العنوان {n} حرفًا."),
+    "Masquer l'historique": ("Hide history", "إخفاء السجل"),
+    "Afficher l'historique": ("Show history", "إظهار السجل"),
     "Vos conversations apparaîtront ici. Elles sont gardées 90 jours.": (
         "Your conversations will appear here. They are kept for 90 days.", "ستظهر محادثاتك هنا. يُحتفظ بها لمدة 90 يومًا."),
-    "Supprimer la conversation ouverte": ("Delete the open conversation", "حذف المحادثة المفتوحة"),
     "Bibliothèque manquante ({name}). Lancez : python -m pip install -r requirements.txt": (
         "Missing library ({name}). Run: python -m pip install -r requirements.txt",
         "مكتبة ناقصة ({name}). شغّل: python -m pip install -r requirements.txt"),
     "Voir le document : {titre}": ("View the document: {titre}", "عرض الوثيقة: {titre}"),
+    "Fermer le document": ("Close the document", "إغلاق الوثيقة"),
+    "Sources de la réponse": ("Sources for this answer", "مصادر الإجابة"),
+    "Les passages surlignés sont ceux que l'assistant a utilisés pour répondre.": (
+        "The highlighted passages are the ones the assistant used to answer.",
+        "المقاطع المميّزة هي التي استند إليها المساعد في إجابته."),
+    "Passage cité": ("Cited passage", "مقطع مُستشهد به"),
     "Ajoutez votre justificatif avec le trombone": ("Add your supporting document with the paperclip", "أضف وثيقة الإثبات بواسطة مشبك الورق"),
-    "Posez votre question ici": ("Type your question here", "اكتب سؤالك هنا"),
+    "Écrivez votre question, ou dictez-la : français, anglais, darija": (
+        "Type your question, or dictate it: French, English, Darija", "اكتب سؤالك أو أمْلِه صوتيًا: العربية، الدارجة، الفرنسية، الإنجليزية"),
+    "Transcription en cours...": ("Transcribing...", "جارٍ تحويل الصوت إلى نص..."),
+    "Enregistrement illisible. Recommencez.": ("Unreadable recording. Please try again.", "تعذرت قراءة التسجيل. حاول مرة أخرى."),
+    "Enregistrement trop long : {n} minutes au maximum.": (
+        "Recording too long: {n} minutes maximum.", "التسجيل طويل جدًا. الحد الأقصى بالدقائق: {n}."),
+    "Je n'ai rien entendu. Vérifiez votre micro et recommencez.": (
+        "I didn't hear anything. Check your microphone and try again.", "لم أسمع شيئًا. تحقق من الميكروفون وحاول مرة أخرى."),
+    "À l'oral, je comprends le français, l'anglais et l'arabe, darija comprise. Recommencez, ou écrivez votre question.": (
+        "I understand spoken French, English and Arabic, including Darija. Try again, or type your question.",
+        "أفهم الكلام المنطوق بالعربية، بما فيها الدارجة، وبالفرنسية والإنجليزية. حاول مرة أخرى أو اكتب سؤالك."),
     "Répondez d'abord à la confirmation ci-dessus, puis posez votre question.": (
         "Reply to the confirmation above first, then ask your question.", "أجب أولًا عن طلب التأكيد أعلاه، ثم اطرح سؤالك."),
     "Recherche en cours...": ("Searching...", "جارٍ البحث..."),

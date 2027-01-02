@@ -1,4 +1,5 @@
 """Petites fonctions d'affichage communes aux pages congés, équipe et réclamations."""
+import re
 import textwrap
 from datetime import datetime
 
@@ -33,6 +34,28 @@ def nombre(valeur: float) -> str:
     """1 234,56 en français. 1,234.56 ailleurs : un espace couperait le nombre en deux dans un texte arabe."""
     texte = f"{valeur:,.2f}"
     return texte.replace(",", " ").replace(".", ",") if courante() == "fr" else texte
+
+
+_GROUPES = re.compile(r"(?<![\d.,])(?<!\d[ \u00a0\u202f])\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?(?!\d)")
+_CHIFFRES = re.compile(r"\d+(?:[-/.,:]\d+)+")      # montants, dates et heures
+
+
+def en_arabe(texte: str) -> bool:
+    """Vrai si la plupart des lettres sont arabes."""
+    arabes = len(re.findall(r"[\u0621-\u064a]", texte))
+    return arabes > len(re.findall(r"[A-Za-zÀ-ÿ]", texte))
+
+
+def lisible(texte: str) -> str:
+    """Message de la discussion, prêt à afficher. Dans un texte arabe, « 12 581.89 » se lirait « 581.89 12 » :
+    on écrit 12,581.89, comme nombre(), et on isole montants et dates pour que leurs parties ne s'inversent pas."""
+    if not re.search(r"[\u0621-\u064a]", texte):
+        return _GROUPES.sub(lambda m: re.sub(r"\s", "\u00a0", m[0]), texte)      # jamais coupé en fin de ligne
+
+    def virgules(m: re.Match) -> str:
+        entier, _, decimales = re.sub(r"\s", " ", m[0]).replace(",", ".").partition(".")
+        return entier.replace(" ", ",") + ("." + decimales if decimales else "")
+    return _CHIFFRES.sub(lambda m: f"\u2066{m[0]}\u2069", _GROUPES.sub(virgules, texte))
 
 
 def afficher_lignes(lignes: list[dict]) -> None:

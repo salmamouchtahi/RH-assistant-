@@ -17,12 +17,14 @@ FOURNISSEURS = {
         # Pour des résultats comparables (étapes 5 et 7), fixez un modèle dans .env.
         "modele": "openrouter/free",
         "embedding": "baai/bge-m3",          # multilingue ; payant, mais très peu cher
+        "audio": "elevenlabs/scribe-v3",     # questions dictées ; comprend la darija ; payant (environ 0,003 $ la minute)
     },
     "gemini": {
         "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/",
         "cle": "GEMINI_API_KEY",
         "modele": "gemini-3.8-flash",
         "embedding": "gemini-embedding-001",
+        "audio": "gemini-3.8-flash",
     },
 }
 
@@ -45,12 +47,14 @@ _charger_env(Path(__file__).parent / ".env")
 
 FOURNISSEUR = os.environ.get("FOURNISSEUR", "openrouter").lower()
 FOURNISSEUR_EMBEDDING = os.environ.get("FOURNISSEUR_EMBEDDING", FOURNISSEUR).lower()
-for _nom in (FOURNISSEUR, FOURNISSEUR_EMBEDDING):
+FOURNISSEUR_AUDIO = os.environ.get("FOURNISSEUR_AUDIO", FOURNISSEUR).lower()
+for _nom in (FOURNISSEUR, FOURNISSEUR_EMBEDDING, FOURNISSEUR_AUDIO):
     if _nom not in FOURNISSEURS:
         raise ErreurConfiguration(t("Fournisseur inconnu : {nom}. Choix : {fournisseurs}.",
                                     nom=_nom, fournisseurs=" ou ".join(FOURNISSEURS)))
 MODELE = os.environ.get("MODELE") or FOURNISSEURS[FOURNISSEUR]["modele"]
 MODELE_EMBEDDING = os.environ.get("MODELE_EMBEDDING") or FOURNISSEURS[FOURNISSEUR_EMBEDDING]["embedding"]
+MODELE_AUDIO = os.environ.get("MODELE_AUDIO") or FOURNISSEURS[FOURNISSEUR_AUDIO]["audio"]
 
 # Cross-encodeur local (étape 5). Plus léger : cross-encoder/mmarco-mMiniLMv2-L12-H384-v1
 MODELE_RERANKER = os.environ.get("MODELE_RERANKER") or "BAAI/bge-reranker-v2-m3"

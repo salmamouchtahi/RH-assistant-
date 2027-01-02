@@ -1,0 +1,49 @@
+/* Arrivée sur une page : le titre glisse, puis les cartes montent l'une après l'autre. Joué à l'ouverture seulement :
+   Streamlit garde les éléments d'une relance à l'autre, l'animation ne se répète pas à chaque clic. */
+@keyframes arg-entree { from { opacity: 0; transform: translateY(14px); } }
+@keyframes arg-titre { from { opacity: 0; transform: translateX(-14px); } }
+@keyframes arg-fondu { from { opacity: 0; } }
+[data-testid="stMainBlockContainer"] h1 { animation: arg-titre .45s cubic-bezier(.2,.8,.2,1) both; }
+/* Cartes principales de chaque page. */
+.st-key-accueil_tete, .st-key-ordonnance, .st-key-rapides, .st-key-solde, .st-key-documents, .st-key-faq, .st-key-lecture,
+[class*="st-key-onglets_"], [data-testid="stMainBlockContainer"] [data-testid="stForm"],
+[data-testid="stMainBlockContainer"] [data-testid="stExpander"], [data-testid="stMainBlockContainer"] [data-testid="stDataFrame"],
+[data-testid="stMainBlockContainer"] [data-testid="stMetric"], .arg-mois {
+  animation: arg-entree .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: .05s; }
+.st-key-ordonnance, .st-key-documents, [data-testid="stMainBlockContainer"] [data-testid="stForm"] { animation-delay: .12s; }
+.st-key-rapides, .st-key-faq, [data-testid="stMainBlockContainer"] [data-testid="stDataFrame"], .arg-mois { animation-delay: .2s; }
+.st-key-connexion_carte [data-testid="stForm"] { animation: none; }
+/* Accueil : le bandeau de la question s'éclaire, les démarches arrivent une à une. */
+.st-key-accueil_tete { position: relative; overflow: hidden; }
+.st-key-accueil_tete::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%);
+  transform: translateX(-100%); animation: arg-reflet 1.4s .5s ease-out both; }
+@keyframes arg-reflet { to { transform: translateX(100%); } }
+[class*="st-key-rapide_"] { animation: arg-entree .4s cubic-bezier(.2,.8,.2,1) both; }
+.st-key-rapide_0 { animation-delay: .3s; } .st-key-rapide_1 { animation-delay: .36s; } .st-key-rapide_2 { animation-delay: .42s; }
+.st-key-rapide_3 { animation-delay: .48s; } .st-key-rapide_4 { animation-delay: .54s; } .st-key-rapide_5 { animation-delay: .6s; }
+[class*="st-key-rapide_"] button [data-testid="stIconMaterial"] { transition: transform .2s ease-out; }
+[class*="st-key-rapide_"] button:hover [data-testid="stIconMaterial"] { transform: translateX(3px) scale(1.12); }
+/* Listes : documents, annuaire, questions fréquentes : chaque ligne suit la précédente. */
+.st-key-documents [data-testid="stHorizontalBlock"], [class*="st-key-fiche_"], .st-key-faq [data-testid="stExpander"] {
+  animation: arg-entree .4s cubic-bezier(.2,.8,.2,1) both; }
+:is(.st-key-documents [data-testid="stHorizontalBlock"], [data-testid="stColumn"] [class*="st-key-fiche_"]) { animation-delay: .2s; }
+.st-key-documents [data-testid="stElementContainer"]:nth-child(2) [data-testid="stHorizontalBlock"] { animation-delay: .24s; }
+.st-key-documents [data-testid="stElementContainer"]:nth-child(3) [data-testid="stHorizontalBlock"] { animation-delay: .28s; }
+.st-key-documents [data-testid="stElementContainer"]:nth-child(4) [data-testid="stHorizontalBlock"] { animation-delay: .32s; }
+.st-key-documents [data-testid="stElementContainer"]:nth-child(n+5) [data-testid="stHorizontalBlock"] { animation-delay: .36s; }
+.st-key-faq [data-testid="stElementContainer"]:nth-child(2) [data-testid="stExpander"] { animation-delay: .25s; }
+.st-key-faq [data-testid="stElementContainer"]:nth-child(3) [data-testid="stExpander"] { animation-delay: .3s; }
+.st-key-faq [data-testid="stElementContainer"]:nth-child(4) [data-testid="stExpander"] { animation-delay: .35s; }
+.st-key-faq [data-testid="stElementContainer"]:nth-child(n+5) [data-testid="stExpander"] { animation-delay: .4s; }
+[class*="st-key-fiche_"] { transition: transform .18s ease-out, box-shadow .18s ease-out, border-color .18s; }
+[class*="st-key-fiche_"]:hover { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(20,33,61,.08); }
+[class*="st-key-doc_"] button [data-testid="stIconMaterial"] { transition: transform .2s ease-out; }
+[class*="st-key-doc_"] button:hover [data-testid="stIconMaterial"] { transform: rotate(-8deg) scale(1.12); }
+/* Onglets : le rectangle choisi se remplit doucement. */
+[class*="st-key-onglets_"] button { transition: background .2s, color .2s, border-color .2s, transform .08s; }
+[class*="st-key-onglets_"] button[kind="primary"] { animation: arg-fondu .3s ease-out both; }
+/* Chiffres clés : la valeur apparaît un peu après sa carte. */
+[data-testid="stMetricValue"] { animation: arg-entree .45s .25s cubic-bezier(.2,.8,.2,1) both; }
+/* Messages de succès et d'erreur : ils glissent au lieu d'apparaître d'un coup. */
+[data-testid="stAlert"] { animation: arg-entree .35s ease-out both; }

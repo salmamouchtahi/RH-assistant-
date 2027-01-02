@@ -9,7 +9,7 @@
   .st-key-accueil_tete { padding: 1.3rem 1.2rem; }
   .arg-plaquette { gap: 5px; padding: 9px; } .arg-alveole { width: 24px; height: 24px; }
   .arg-alveole b { width: 19px; height: 19px; } .arg-alveole b::after { top: 8px; }
-  .st-key-conversations { max-height: 210px; overflow: auto; } [class*="st-key-idee_"] button { min-height: 5em; }
+  .st-key-conversations { max-height: 210px; overflow: auto; } [class*="st-key-idee_"] button { min-height: 6rem; }
   .st-key-lecture { padding: 1.2rem; }
   .arg-mois { font-size: .68em; } .arg-mois td, .arg-mois th { padding: .25em; }
 }

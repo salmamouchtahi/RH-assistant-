@@ -121,6 +121,22 @@ for l in ("fr", "en", "ar"):
     consignes[l] = agent.consignes(moi, True)
 controle("mêmes règles dans les trois langues : une seule est ajoutée",
          all(consignes[l].startswith(consignes["fr"]) and len(consignes[l]) > len(consignes["fr"]) for l in ("en", "ar")))
+controle("la réponse suit la langue de la question, pas celle de l'interface",
+         all(agent.REGLE_REPONSE in c for c in consignes.values()))
+
+print("--- Chiffres dans la discussion ---")
+from interface.affichage import en_arabe, lisible  # noqa: E402
+
+visible = lambda texte: re.sub("[\u2066\u2069]", "", lisible(texte))      # sans les marques de sens
+controle("arabe : les milliers ne sont plus séparés par un espace",
+         [visible(f"الصافي: **{x} DH**") for x in ("12 581.89", "12\u202f581,89", "15 400", "1 234 567")]
+         == [f"الصافي: **{x} DH**" for x in ("12,581.89", "12,581.89", "15,400", "1,234,567")])
+controle("arabe : une date reste dans l'ordre", "\u20662026-12\u2069" in lisible("شهر دجنبر (2026-12)"))
+controle("arabe : les autres nombres ne changent pas", all(visible(x) == x for x in (
+    "27 نونبر 2026", "بقا ليك 7 أيام [1]", "الهاتف 0522 100 200", "12,581.89 درهم")))
+controle("français et anglais : même écriture, sans coupure de ligne",
+         lisible("Net : 12 581,89 DH, 3 jours") == "Net : 12\u00a0581,89 DH, 3 jours" and lisible("12,581.89 DH") == "12,581.89 DH")
+controle("sens de lecture d'une bulle", en_arabe("الصافي: 12 DH") and not en_arabe("Bonjour") and not en_arabe("7"))
 
 print("--- Interface ---")
 from streamlit.testing.v1 import AppTest  # noqa: E402

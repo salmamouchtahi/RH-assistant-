@@ -2,7 +2,7 @@
 from functools import lru_cache
 
 from donnees.base_donnees import DOSSIER
-from langues import DEFAUT, courante
+from langues import DEFAUT, LANGUES, courante
 
 CORPUS = DOSSIER / "corpus"
 FAQ = [  # question, document, section : la réponse n'est jamais recopiée, elle suit le document
@@ -49,6 +49,16 @@ def titre_section(code: str, section: str) -> str:
     if section not in francaises or len(traduites) != len(francaises):
         return section
     return traduites[francaises.index(section)]
+
+
+def section_francaise(code: str, titre: str) -> str | None:
+    """Titre d'une section dans n'importe quelle langue -> son titre français. None si le document ne l'a pas."""
+    francaises = _sections(next((d["texte"] for d in _lister(DEFAUT) if d["code"] == code), ""))
+    for langue in LANGUES:
+        traduites = _sections(next((d["texte"] for d in _lister(langue) if d["code"] == code), ""))
+        if titre in traduites and len(traduites) == len(francaises):
+            return francaises[traduites.index(titre)]
+    return None
 
 
 def reponse(code: str, section: str) -> str:
