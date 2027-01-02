@@ -5,7 +5,7 @@ de version est gardé dans la base elle-même (PRAGMA user_version).
 """
 from donnees.base_donnees import ouvrir
 
-VERSION = 3
+VERSION = 4
 
 
 def _v1_circuit_conges(c) -> None:
@@ -110,6 +110,12 @@ def _v3_laboratoire(c) -> None:
             c.execute(f"UPDATE OR IGNORE {table} SET {colonne} = ? WHERE {colonne} = ?", (nouveau, ancien))
 
 
+def _v4_conversations_epinglees(c) -> None:
+    """Une conversation peut être épinglée en haut de l'historique."""
+    if "epinglee" not in {l["name"] for l in c.execute("PRAGMA table_info(conversations)")}:
+        c.execute("ALTER TABLE conversations ADD COLUMN epinglee INTEGER NOT NULL DEFAULT 0 CHECK (epinglee IN (0, 1))")
+
+
 def _version(c) -> int:
     return c.execute("PRAGMA user_version").fetchone()[0]
 
@@ -121,7 +127,8 @@ def migrer() -> None:
             return
         c.execute("BEGIN IMMEDIATE")          # une seule migration à la fois...
         version = _version(c)                 # ...et on revérifie une fois le verrou obtenu
-        for numero, etape in enumerate((_v1_circuit_conges, _v2_equipe_reclamations, _v3_laboratoire), 1):
+        for numero, etape in enumerate((_v1_circuit_conges, _v2_equipe_reclamations, _v3_laboratoire,
+                                    _v4_conversations_epinglees), 1):
             if version < numero <= VERSION:
                 etape(c)
         c.execute(f"PRAGMA user_version = {VERSION}")

@@ -34,7 +34,8 @@ def carte_profil(p: dict) -> None:
               ("Embauche", jour(p["date_embauche"]))]
     st.markdown(f'<div class="arg-identite">{theme.avatar(p["nom"])}<div><b>{escape(p["nom"])}</b>'
                 f'<br>{escape(t(p["poste"]))}</div></div><dl class="arg-fiche">'
-                + "".join(f"<dt>{t(nom)}</dt><dd dir='auto'>{escape(valeur or '')}</dd>" for nom, valeur in lignes)
+                + "".join(f"<dt style='--i:{i}'>{t(nom)}</dt><dd dir='auto' style='--i:{i}'>{escape(valeur or '')}</dd>"
+                          for i, (nom, valeur) in enumerate(lignes))
                 + "</dl>" + theme.code_barres(p["matricule"]), unsafe_allow_html=True)
 
 

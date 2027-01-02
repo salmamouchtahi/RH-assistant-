@@ -5,9 +5,12 @@
 .arg-prise::before { left: auto; right: 0; }
 
 /* Assistant */
-[class*="st-key-idee_"] button { padding: 1em 1.2em 1em 5.6em; text-align: right; box-shadow: -5px 5px 0 var(--p);
-  background: linear-gradient(-104deg, #fff 0 76%, var(--p) 76% 79%, var(--c) 79%); }
-[class*="st-key-idee_"] button [data-testid="stIconMaterial"] { right: auto; left: .55em; }
+[class*="st-key-idee_"] button { text-align: right; }
+[class*="st-key-conversation_"] button { padding: .45rem .65rem .45rem .3rem; }
+.st-key-profil .arg-fiche > *, .st-key-historique .arg-frise li { animation-name: arg-ligne-droite; }
+@keyframes arg-ligne-droite { from { opacity: 0; transform: translateX(8px); } }
+.st-key-conversations { animation-name: arg-glisse-droite; }
+@keyframes arg-glisse-droite { from { transform: translateX(16px); opacity: 0; } }
 [class*="st-key-bulle_user"] [data-testid="stChatMessage"] { margin-left: 0; margin-right: auto; }
 
 /* Historique et calendrier */
@@ -24,3 +27,8 @@
 .stApp .arg-panneau ul { padding: 0; }
 .arg-panneau li { padding-left: 0; padding-right: 1.9em; }
 .arg-panneau li::before { left: auto; right: 0; }
+/* Animations : le titre arrive du côté où commence la lecture */
+[data-testid="stMainBlockContainer"] h1 { animation-name: arg-titre-droite; }
+@keyframes arg-titre-droite { from { opacity: 0; transform: translateX(14px); } }
+.st-key-accueil_tete::after { animation-name: arg-reflet-droite; transform: translateX(100%); }
+@keyframes arg-reflet-droite { to { transform: translateX(-100%); } }

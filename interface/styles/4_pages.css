@@ -27,23 +27,63 @@
   background: linear-gradient(90deg, var(--methylene) 50%, var(--eosine) 50%); animation: arg-roule .6s ease-out both; animation-delay: calc(var(--i) * .13s); }
 @keyframes arg-roule { from { transform: translateX(-60px) rotate(-540deg); opacity: 0; } }
 /* Discussion : l'employé à droite, l'assistant à gauche. */
-.st-key-conversations { padding: 1rem; gap: .4rem; }
-.st-key-conversations button { box-shadow: none; border-color: transparent; background: transparent; padding: .45rem .7rem; font-weight: 400; }
-.st-key-conversations button:hover { background: var(--alu-clair); color: var(--encre); border-color: transparent; }
-[class*="st-key-conversation_"] button[kind="primary"] { background: var(--methylene-pale); color: var(--methylene); box-shadow: none; }
-.st-key-nouvelle button { border: 1px solid var(--methylene); color: var(--methylene); }
+/* Historique : une ligne par conversation, titre coupé par « … », menu « ⋯ » au survol. */
+.st-key-conversations { padding: .8rem .6rem .6rem; gap: .5rem; }
+.st-key-liste_conversations { gap: 2px; }
+.st-key-conversations button { box-shadow: none; border-color: transparent; background: transparent; font-weight: 400; }
+.st-key-nouvelle button { border: 1px solid var(--alu); background: #fff; color: var(--methylene); font-weight: 600; padding: .5rem .8rem; }
+.st-key-nouvelle button:hover { border-color: var(--methylene); background: var(--methylene-pale); color: var(--methylene); }
+.st-key-liste_conversations [data-testid="stElementContainer"]:has(.arg-groupe) { margin-bottom: .35rem; }
+.stApp .st-key-conversations p.arg-groupe { margin: .9rem .6rem 0; padding-bottom: .55rem; font-size: .7rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--encre-douce); }
+[class*="st-key-ligne_"] { width: 100%; min-width: 0; border-radius: var(--rayon-champ); transition: background .12s; }
+[class*="st-key-ligne_"]:hover { background: var(--alu-clair); }
+[class*="st-key-ligne_"]:has([class*="st-key-conversation_"] button[kind="primary"]) { background: var(--methylene-pale); }
+[class*="st-key-conversation_"] { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
+[class*="st-key-conversation_"] :is(.stButton, button, button > div, button > div > span, [data-testid="stMarkdownContainer"]) {
+  min-width: 0; max-width: 100%; overflow: hidden; }
+[class*="st-key-conversation_"] [data-testid="stMarkdownContainer"] { display: block; width: 100%; }
+[class*="st-key-conversation_"] button { min-height: 0; padding: .45rem .3rem .45rem .65rem; background: transparent !important; overflow: hidden; }
+.stApp [class*="st-key-conversation_"] button p { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9rem;
+  unicode-bidi: plaintext; text-align: start; }
+[class*="st-key-conversation_"] button:hover { color: var(--encre); }
+.st-key-conversations [class*="st-key-conversation_"] button[kind="primary"] { color: var(--methylene); font-weight: 600; box-shadow: none; transform: none; border-color: transparent; }
+[class*="st-key-menu_"] { flex: none; opacity: 0; transition: opacity .12s; }
+[class*="st-key-ligne_"]:is(:hover, :focus-within) [class*="st-key-menu_"],
+[class*="st-key-ligne_"]:has(button[kind="primary"]) [class*="st-key-menu_"], [class*="st-key-menu_"]:has([aria-expanded="true"]) { opacity: 1; }
+[class*="st-key-menu_"] button { min-height: 0; padding: .3rem .45rem; margin-right: .15rem; color: var(--encre-douce); border-radius: 6px; }
+[class*="st-key-menu_"] button:hover { background: rgba(20,33,61,.08); color: var(--encre); }
+[data-testid="stPopoverBody"] { min-width: 190px; padding: .35rem; }
+[data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 2px; }
+[data-testid="stPopoverBody"] .stButton, [data-testid="stPopoverBody"] .stButton button { width: 100%; }
+[data-testid="stPopoverBody"] .stButton button { justify-content: flex-start; border-color: transparent; box-shadow: none; background: transparent;
+  min-height: 0; padding: .45rem .6rem; font-weight: 450; }
+[data-testid="stPopoverBody"] .stButton button:hover { background: var(--alu-clair); color: var(--encre); border-color: transparent; }
+[data-testid="stPopoverBody"] [class*="st-key-supprimer_"] button, [data-testid="stPopoverBody"] [class*="st-key-supprimer_"] button:hover { color: var(--eosine-fonce); }
+[data-testid="stPopoverBody"] [class*="st-key-confirmer_suppression_"] button,
+[data-testid="stPopoverBody"] [class*="st-key-confirmer_suppression_"] button:hover { background: var(--eosine-fonce); color: #fff; justify-content: center; }
+[data-testid="stPopoverBody"] [data-testid="stCaptionContainer"] { padding: .2rem .6rem; }
+[class*="st-key-renommer_"]:not([class*="bouton"]) { background: var(--alu-clair); border-radius: var(--rayon-champ); padding: .45rem; gap: .4rem; }
+[class*="st-key-renommer_"]:not([class*="bouton"]) button { min-height: 0; padding: .3rem .7rem; }
+[class*="st-key-renommer_"]:not([class*="bouton"]) button[kind="primary"] { background: var(--methylene) !important; color: #fff; }
+/* Barre de la discussion : bouton de l'historique et titre de la conversation ouverte. */
+.st-key-barre_chat { min-height: 2.4rem; margin-bottom: .2rem; }
+.st-key-barre_chat button { color: var(--encre-douce); }
+.st-key-barre_chat button:hover { color: var(--methylene); }
+.arg-titre-conversation { margin: 0; font-weight: 600; color: var(--encre); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-key-piece { background: #fff; border: 1.5px dashed var(--methylene); border-radius: var(--rayon-carte); padding: 1rem; }
-/* Exemples : des boîtes de médicament dont le rabat se soulève. */
-.st-key-idee_0 { --c: var(--methylene); --p: #E1E8F8; } .st-key-idee_1 { --c: var(--eosine); --p: #FBE3EB; }
-.st-key-idee_2 { --c: #17804A; --p: #DDF1E6; } .st-key-idee_3 { --c: #A66F00; --p: #FBEFD3; }
-[class*="st-key-idee_"] { perspective: 700px; }
-[class*="st-key-idee_"] button { position: relative; overflow: hidden; width: 100%; min-height: 6.6em; padding: 1em 5.6em 1em 1.2em; text-align: left;
-  justify-content: flex-start; border: 1.5px solid var(--c); border-radius: 5px; box-shadow: 5px 5px 0 var(--p); color: var(--encre);
-  background: linear-gradient(104deg, #fff 0 76%, var(--p) 76% 79%, var(--c) 79%); transition: transform .2s ease-out, box-shadow .2s ease-out; }
-[class*="st-key-idee_"] button p { font-weight: 650; font-size: 1.05em; }
-[class*="st-key-idee_"] button [data-testid="stIconMaterial"] { position: absolute; right: .55em; top: 50%; transform: translateY(-50%); color: #fff; font-size: 2em; }
-[class*="st-key-idee_"] button:hover { transform: rotateX(9deg) translateY(-4px); box-shadow: 8px 12px 0 var(--p); border-color: var(--c); color: var(--encre); }
-[class*="st-key-idee_"] button:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--p); }
+/* Suggestions : la question en haut, l'icône dans une pastille en bas. Une seule couleur. */
+[class*="st-key-idee_"] button { min-height: 7.2rem; height: 100%; padding: 1rem 1.1rem; align-items: stretch; background: #fff;
+  border: 1px solid var(--alu); border-radius: 16px; color: var(--encre); box-shadow: none; transition: background .15s, border-color .15s; }
+[class*="st-key-idee_"] button > div { display: flex; }
+[class*="st-key-idee_"] button > div > span { display: flex; flex-direction: column-reverse; justify-content: space-between; align-items: flex-start; gap: .9rem; }
+[class*="st-key-idee_"] button p { font-size: .95rem; font-weight: 500; line-height: 1.4; }
+[class*="st-key-idee_"] button > div > span > span:first-child { display: grid; place-items: center; flex: none; width: 2.1rem; height: 2.1rem;
+  margin: 0; border-radius: 50%; background: var(--methylene-pale); transition: background .15s; }
+[class*="st-key-idee_"] button [data-testid="stIconMaterial"] { color: var(--methylene); font-size: 1.15rem; transition: color .15s; }
+[class*="st-key-idee_"] button:hover { background: #F8FAFE; border-color: #AEBDE6; color: var(--encre); }
+[class*="st-key-idee_"] button:hover > div > span > span:first-child { background: var(--methylene); }
+[class*="st-key-idee_"] button:hover [data-testid="stIconMaterial"] { color: #fff; }
+[class*="st-key-idee_"] button:active { background: var(--methylene-pale); }
 [class*="st-key-bulle_"]:nth-last-of-type(-n+3) [data-testid="stChatMessage"] { animation: arg-bulle .35s cubic-bezier(.2,1.3,.5,1) both; }
 @keyframes arg-bulle { from { transform: scale(.85); opacity: 0; } }
 [class*="st-key-bulle_"] [data-testid="stChatMessage"] { width: fit-content; max-width: 82%; padding: .8em 1.1em; border-radius: 14px; }
@@ -56,7 +96,23 @@
 [class*="st-key-bulle_assistant"] [data-testid="stChatMessage"] { background: #fff; border: 1px solid var(--alu); }
 [class*="st-key-bulle_user"] [data-testid="stChatMessage"] { background: var(--methylene-pale); margin-left: auto; flex-direction: row-reverse; }
 /* Badge du profil. */
-.st-key-profil { position: relative; border-top: 10px solid var(--methylene); padding-top: 2rem; }
+.st-key-profil { position: relative; border-top: 10px solid var(--methylene); padding-top: 2rem; animation: arg-carte .5s cubic-bezier(.2,.8,.2,1) both; }
+.st-key-historique { animation: arg-carte .5s .12s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes arg-carte { from { opacity: 0; transform: translateY(16px); } }
+/* Puis, dans l'ordre : la photo, chaque ligne, et le code-barres lu comme par un scanner. */
+.st-key-profil .arg-avatar { animation: arg-avatar .45s .2s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes arg-avatar { from { opacity: 0; transform: scale(.5); } }
+.st-key-profil .arg-fiche > * { animation: arg-ligne .35s ease-out both; animation-delay: calc(.3s + var(--i, 0) * 45ms); }
+@keyframes arg-ligne { from { opacity: 0; transform: translateX(-8px); } }
+.st-key-profil .arg-barres { position: relative; width: max-content; animation: arg-code .6s .75s ease-out both; }
+@keyframes arg-code { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.st-key-profil .arg-barres::after { content: ""; position: absolute; top: -4px; bottom: -4px; width: 2px; left: 0; background: var(--eosine);
+  box-shadow: 0 0 8px var(--eosine); opacity: 0; animation: arg-laser .6s .75s ease-out; }
+@keyframes arg-laser { 10% { opacity: 1; left: 0; } 90% { opacity: 1; } to { opacity: 0; left: 100%; } }
+.st-key-historique .arg-frise li { animation: arg-ligne .35s ease-out both; }
+.st-key-historique .arg-frise li:nth-child(1) { animation-delay: .25s; } .st-key-historique .arg-frise li:nth-child(2) { animation-delay: .3s; }
+.st-key-historique .arg-frise li:nth-child(3) { animation-delay: .35s; } .st-key-historique .arg-frise li:nth-child(4) { animation-delay: .4s; }
+.st-key-historique .arg-frise li:nth-child(n+5) { animation-delay: .45s; }
 .st-key-profil::before { content: ""; position: absolute; left: 50%; top: .5em; width: 62px; height: 11px; margin-left: -31px; border-radius: 99px;
   background: var(--papier); box-shadow: inset 0 1px 3px rgba(20,33,61,.4); }
 .arg-barres { display: flex; height: 44px; margin-top: 1.3em; gap: 2px; } .arg-barres i { background: var(--encre); width: calc(var(--l) * 1px); }
@@ -92,3 +148,70 @@
 /* Lecture d'un document : une colonne étroite. */
 .st-key-lecture { padding: 1.6rem 2rem 2rem; }
 .st-key-lecture [data-testid="stMarkdownContainer"] { max-width: 72ch; line-height: 1.65; }
+/* Sources de la dernière réponse : des pastilles au-dessus de la barre de question. */
+.st-key-sources_reponse { padding: .55rem .2rem .1rem; animation: arg-monte .35s ease-out both; }
+.arg-sources { font-size: .78rem; font-weight: 650; color: var(--encre-douce); text-transform: uppercase; letter-spacing: .04em; }
+[class*="st-key-source_"] button { min-height: 0; padding: .35rem .8rem; border-radius: 999px; border: 1px solid #AEBDE6; background: #fff;
+  color: var(--methylene); font-weight: 550; box-shadow: none; font-size: .9rem; }
+[class*="st-key-source_"] button:hover { background: var(--methylene-pale); border-color: var(--methylene); color: var(--methylene); }
+:is(.st-key-sources_reponse, [class*="st-key-sources_message_"]) [class*="st-key-source_"] button[kind="primary"] { background: var(--methylene); color: #fff; border-color: var(--methylene); box-shadow: none; }
+@keyframes arg-monte { from { opacity: 0; transform: translateY(8px); } }
+[class*="st-key-sources_message_"] { padding-block: 0 .4rem; padding-inline: 3.2rem 0; }
+[class*="st-key-sources_message_"] [class*="st-key-source_"] button { font-size: .82rem; padding: .25rem .7rem; }
+/* Document source : ouvert à droite de la discussion, les passages cités surlignés. */
+.st-key-panneau_source { background: #fff; border: 1px solid var(--alu); border-radius: var(--rayon-carte); padding: 1rem 1.2rem 1.2rem;
+  box-shadow: 0 6px 24px rgba(20, 33, 61, .08); }
+.st-key-panneau_fermer button { border-color: transparent; box-shadow: none; background: transparent; }
+.st-key-panneau_fermer button:hover { background: var(--alu-clair); }
+.st-key-panneau_texte [data-testid="stMarkdownContainer"] { line-height: 1.65; }
+[class*="st-key-passage_cite_"] { background: #FFF6E0; border-inline-start: 4px solid var(--argan); border-radius: 8px; padding: .7rem 1rem; gap: .2rem; }
+.arg-cite { display: inline-block; font-size: .78rem; font-weight: 650; color: #7A5400; background: #FBE7B5; border-radius: 99px; padding: .1em .7em; }
+/* Disposition de la discussion : historique | discussion | document. Les trois colonnes restent à l'écran ; l'état
+   (page_chat.py, « arg-etat-… ») fixe leurs largeurs, et elles glissent de l'une à l'autre. Le contenu d'une colonne
+   qui se ferme garde sa largeur : il est recouvert, comme un tiroir, au lieu d'être recomposé à chaque image. */
+.st-key-disposition > [data-testid="stLayoutWrapper"] { width: 100%; }
+.st-key-disposition { --duree: .5s; --courbe: cubic-bezier(.32,.72,0,1); container-type: inline-size; gap: 0; }
+.st-key-disposition [data-testid="stElementContainer"]:has(> .stMarkdown .arg-etat) { display: none; }
+.st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { gap: 0; flex-wrap: nowrap; align-items: flex-start; }
+.st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex: 0 0 auto; min-width: 0; overflow: hidden;
+  transition: width var(--duree) var(--courbe), opacity .35s ease, visibility 0s; }
+.st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) { width: 27cqw; }
+.st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { width: 73cqw; }
+.st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { width: 0; opacity: 0; visibility: hidden;
+  transition: width var(--duree) var(--courbe), opacity .3s ease, visibility 0s var(--duree); }
+.st-key-disposition:has(.arg-etat-seule) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1),
+.st-key-disposition:has(.arg-etat-document) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1) {
+  width: 0; opacity: 0; visibility: hidden; transition: width var(--duree) var(--courbe), opacity .25s ease, visibility 0s var(--duree); }
+.st-key-disposition:has(.arg-etat-seule) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { width: 100cqw; }
+.st-key-disposition:has(.arg-etat-document) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(2) { width: 52cqw; }
+.st-key-disposition:has(.arg-etat-document) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) {
+  width: 48cqw; opacity: 1; visibility: visible; transition: width var(--duree) var(--courbe), opacity .4s ease .08s, visibility 0s; }
+/* Contenu à largeur fixe dans sa colonne : l'historique et le document ne se recomposent pas pendant le glissement. */
+.st-key-disposition .st-key-conversations { --l: calc(27cqw - 1rem); margin-inline-end: 1rem; }
+.st-key-disposition .st-key-panneau_source { --l: calc(48cqw - 1.5rem); margin-inline-start: 1.5rem; }
+.st-key-disposition :is(.st-key-conversations, .st-key-panneau_source) { width: var(--l) !important; min-width: var(--l) !important;
+  max-width: none !important; flex: none !important; }
+.st-key-disposition [data-testid="stColumn"]:is(:nth-child(1), :nth-child(3)) [data-testid="stLayoutWrapper"]:has(> :is(.st-key-conversations, .st-key-panneau_source)) {
+  width: max-content !important; max-width: none !important; }
+.st-key-disposition .st-key-discussion_colonne { padding-inline: 0; transition: padding var(--duree) var(--courbe); }
+.st-key-disposition:has(.arg-etat-seule) .st-key-discussion_colonne { padding-inline: max(0px, calc((100cqw - 860px) / 2)); }
+/* Pendant l'échange avec le serveur, Streamlit grise ce qui va changer : ici, rien ne clignote. */
+.st-key-disposition [data-stale="true"] { opacity: 1 !important; transition: none !important; }
+.st-key-disposition [data-stale="true"]:has(.arg-etat), .st-key-disposition [data-stale="true"]:has(.arg-doc) { opacity: 1 !important; }
+.st-key-disposition [data-stale="true"]:has(> .stHtml), .st-key-disposition [data-testid="stElementContainer"]:has(> .stHtml) { display: none; }
+.st-key-disposition .st-key-panneau_source [data-testid="stElementContainer"]:has(.arg-doc) { display: none; }
+/* Un autre document est demandé : l'ancien s'efface, le nouveau apparaît dès qu'il arrive. */
+.st-key-disposition .st-key-panneau_source > * { transition: opacity .18s ease; }
+.st-key-disposition.arg-chargement .st-key-panneau_source > * { opacity: 0; }
+@media (max-width: 640px) {      /* une colonne à la fois sur téléphone */
+  .st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+  .st-key-disposition > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { width: 100% !important; transition: none; }
+  .st-key-disposition:is(:has(.arg-etat-seule), :has(.arg-etat-document)) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(1),
+  .st-key-disposition:not(:has(.arg-etat-document)) > [data-testid="stLayoutWrapper"] > [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:nth-child(3) { display: none; }
+  .st-key-disposition :is(.st-key-conversations, .st-key-panneau_source) { width: auto; margin-inline: 0; }
+}
+/* Réponse en cours d'écriture : trois points qui rebondissent, jusqu'au premier mot. */
+.arg-ecrit { display: inline-flex; gap: 4px; margin-inline-end: .4em; vertical-align: middle; }
+.arg-ecrit i { width: 7px; height: 7px; border-radius: 50%; background: var(--methylene); animation: arg-point 1s ease-in-out infinite; }
+.arg-ecrit i:nth-child(2) { animation-delay: .15s; } .arg-ecrit i:nth-child(3) { animation-delay: .3s; }
+@keyframes arg-point { 0%, 70%, 100% { transform: translateY(0); opacity: .35; } 35% { transform: translateY(-5px); opacity: 1; } }

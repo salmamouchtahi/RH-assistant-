@@ -38,7 +38,7 @@
 .stApp button .stMarkdownEllipsis, .stApp button .stMarkdownEllipsis p { white-space: normal; overflow: visible; text-overflow: clip; }
 /* Listes de boutons : toute la largeur, alignées à gauche, sans contour. */
 [class*="st-key-nav_"], [class*="st-key-rapide_"], [class*="st-key-doc_"], [class*="st-key-employe_"], [class*="st-key-idee_"],
-[class*="st-key-conversation_"], .st-key-nouvelle, .st-key-supprimer, .st-key-ouvrir_profil { width: 100%; }
+[class*="st-key-conversation_"], .st-key-nouvelle, .st-key-ouvrir_profil { width: 100%; }
 :is([class*="st-key-nav_"], [class*="st-key-rapide_"], [class*="st-key-doc_"], [class*="st-key-employe_"], [class*="st-key-idee_"],
   .st-key-conversations, .st-key-ouvrir_profil) .stButton :is(button, button > div, button > div > span) {
   width: 100%; justify-content: flex-start; text-align: left; }

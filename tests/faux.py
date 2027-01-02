@@ -52,3 +52,41 @@ class FauxClient:
     def _chat(self, model, messages):
         self.messages = messages
         return Objet(choices=[Objet(message=Objet(content=self.texte))])
+
+
+class FauxFlux(FauxLLM):
+    """Comme FauxLLM, mais en flux quand on le demande : le texte arrive par morceaux de trois caractères, et chaque
+    appel d'outil en trois morceaux (identifiant et nom, puis ses arguments coupés en deux), avec une signature."""
+    def create(self, **requete):
+        message = super().create(**requete).choices[0].message
+        if not requete.get("stream"):
+            return Objet(choices=[Objet(message=message)])
+        return iter(self._morceaux(message))
+
+    @staticmethod
+    def _morceau(content=None, tool_calls=None):
+        return Objet(choices=[Objet(delta=Objet(content=content, tool_calls=tool_calls))])
+
+    def _morceaux(self, message):
+        texte = message.content or ""
+        for debut in range(0, len(texte), 3):
+            yield self._morceau(content=texte[debut:debut + 3])
+        for i, a in enumerate(message.tool_calls or []):
+            moitie = len(a.function.arguments) // 2
+            for d in ({"id": a.id, "type": "function", "extra_content": {"signature": "abc"},
+                       "function": {"name": a.function.name, "arguments": ""}},
+                      {"function": {"arguments": a.function.arguments[:moitie]}},
+                      {"function": {"arguments": a.function.arguments[moitie:]}}):
+                yield self._morceau(tool_calls=[_DeltaAppel(i, d)])
+
+
+class _DeltaAppel:
+    """Morceau d'appel d'outil, tel que le SDK OpenAI le donne dans un flux."""
+    def __init__(self, index: int, brut: dict):
+        self.index, self._brut = index, brut
+        self.id = brut.get("id")
+        f = brut.get("function")
+        self.function = Objet(name=f.get("name"), arguments=f.get("arguments")) if f else None
+
+    def model_dump(self, exclude_none=True):
+        return {"index": self.index, **self._brut}

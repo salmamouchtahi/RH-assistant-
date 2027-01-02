@@ -7,7 +7,8 @@ from comptes.authentification import charger_utilisateur, connecter
 from donnees.base_donnees import ouvrir
 from ia.decoupage import decouper_corpus
 from tests.faux import Appel, FauxClient, FauxLLM
-from metier.historique import ConversationIntrouvable, enregistrer, lire, lister, supprimer
+from metier.historique import (ConversationIntrouvable, TitreInvalide, enregistrer, epingler, lire, lister, renommer,
+                               supprimer)
 from donnees.initialiser_base import MOT_DE_PASSE_DEMO, initialiser
 from ia.outils import declarations
 from ia.rag import Index, embed
@@ -84,6 +85,26 @@ controle(f"le LLM reçoit les {MAX_QUESTIONS} dernières questions",
          envoyes[0]["role"] == "system" and envoyes[1]["content"] == "Question 5" and
          sum(m["role"] == "user" for m in envoyes) == MAX_QUESTIONS)
 
+print("--- Réponse en direct ---")
+from tests.faux import FauxFlux  # noqa: E402
+flux = FauxFlux([Appel("f1", "consulter_solde", annee=2026), chercher("f2", "jours de congé pour le mariage du salarié")],
+                "Il vous reste 7 jours. Votre mariage donne droit à 5 jours en plus [1].")
+a = Agent(youssef, flux, "faux-modele", moteur)
+vus = []
+r = a.demander("Combien de jours me reste-t-il, et combien pour mon mariage ?", en_direct=vus.append)
+controle("en direct : le flux est demandé", all(req.get("stream") for req in flux.recus))
+controle("en direct : le texte arrive morceau par morceau", len(vus) > 5 and vus[0] == "Il " and vus[-1] == r.texte)
+controle("en direct : les appels d'outils reconstitués s'exécutent", [m["tool_call_id"] for m in a.messages if m["role"] == "tool"]
+         == ["f1", "f2"] and json.loads(a.messages[-3]["content"])["jours_restants"] == 7)
+appels = next(m for m in a.messages if m.get("tool_calls"))["tool_calls"]
+controle("en direct : arguments recollés, signature du fournisseur gardée",
+         json.loads(appels[0]["function"]["arguments"]) == {"annee": 2026} and appels[0]["extra_content"] == {"signature": "abc"})
+controle("en direct : même résultat qu'en une fois", r.sources == [{"numero": 1, "source": "conges_exceptionnels.md",
+                                                                   "section": "Mariage du salarié ou de son enfant"}])
+a2, _ = nouvel_agent([Appel("g1", "consulter_solde", annee=2026)], "Il vous reste 7 jours.")
+controle("sans en direct : rien ne change", a2.demander("Mon solde ?").texte == "Il vous reste 7 jours."
+         and not any(req.get("stream") for req in _.recus))
+
 print("--- Historique ---")
 c1 = enregistrer(youssef, None, "Combien de jours pour un mariage ?", "5 jours [1].")
 controle("même conversation réutilisée", enregistrer(youssef, c1, "Et pour une naissance ?", "5 jours [2].") == c1)
@@ -98,6 +119,20 @@ a.reprendre(lire(youssef, c1))
 a.demander("Merci")
 controle("conversation reprise, sans les anciens numéros de source",
          llm.recus[0]["messages"][2]["content"] == "5 jours." and len(llm.recus[0]["messages"]) == 6)
+
+c3 = enregistrer(youssef, None, "Télétravail", "Deux jours.")
+controle("la plus récente en premier", [x["id"] for x in lister(youssef)] == [c3, c1])
+epingler(youssef, c1, True)
+controle("une conversation épinglée passe en tête", [(x["id"], x["epinglee"]) for x in lister(youssef)] == [(c1, True), (c3, False)])
+epingler(youssef, c1, False)
+controle("désépinglée : l'ordre revient", [x["id"] for x in lister(youssef)] == [c3, c1])
+renommer(youssef, c3, "  Mes jours   de télétravail ")
+controle("renommée, espaces nettoyés", lister(youssef)[0]["titre"] == "Mes jours de télétravail")
+refuse("titre vide refusé", TitreInvalide, renommer, youssef, c3, "   ")
+refuse("titre trop long refusé", TitreInvalide, renommer, youssef, c3, "x" * 61)
+refuse("Sara ne peut pas la renommer", ConversationIntrouvable, renommer, sara, c3, "À moi")
+refuse("Sara ne peut pas l'épingler", ConversationIntrouvable, epingler, sara, c3, True)
+supprimer(youssef, c3)
 
 c2 = enregistrer(youssef, None, "Ancienne", "Réponse")
 with ouvrir() as c:
